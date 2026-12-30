@@ -1,0 +1,130 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HY-RIDER · F1TENTH</title><style>
+*{box-sizing:border-box}body{margin:0;background:#11151a;color:#e7ebef;font:14px system-ui,sans-serif}header{display:flex;justify-content:space-between;align-items:center;padding:20px 28px;border-bottom:1px solid #2b3540}h1{font-size:22px;margin:0;letter-spacing:-.5px}small{color:#9caab8}main{max-width:1500px;margin:auto;padding:20px 28px}.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}.stat,.panel{background:#1b222a;border:1px solid #303b47;border-radius:10px;overflow:hidden}.stat{padding:13px 15px}.val{font-size:24px;font-weight:650;font-variant-numeric:tabular-nums;margin-top:4px}.layout{display:grid;grid-template-columns:1.65fr 1fr;gap:14px}.panel h2{font-size:14px;margin:0;padding:12px 15px;border-bottom:1px solid #303b47;display:flex;justify-content:space-between}.map{position:relative;background:#2b3035;display:grid;place-items:center;padding:12px}.map canvas{width:100%;height:auto;display:block}.visual{background:#11171c;display:block;width:100%;aspect-ratio:4/3;object-fit:contain}.right{display:grid;gap:14px;align-content:start}.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:13px;border-top:1px solid #303b47}button,select{font:inherit;background:#283543;color:#e7ebef;border:1px solid #435365;border-radius:6px;padding:9px 12px;cursor:pointer}button:hover{background:#35465a}button.active{background:#1c6557;border-color:#399f88}button:disabled{opacity:.5;cursor:default}.status{margin-left:auto;color:#a5b4c0;font-size:12px}.range{display:grid;grid-template-columns:100px 1fr 42px;align-items:center;gap:12px;padding:8px 14px}input{accent-color:#36bda2;width:100%}.key{color:#bac6cf;padding:12px 14px;font-size:12px;border-top:1px solid #303b47}.good{color:#53d8ad}.bad{color:#ff776a}.warn{color:#ffcc71}.legend{display:flex;padding:8px 14px;gap:16px;color:#a2b0bf;font-size:12px;flex-wrap:wrap}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.foot{margin-top:14px;color:#9caaba;font-size:12px;line-height:1.6}#lidar{background:#11171c;width:100%;display:block;aspect-ratio:2/1}@media(max-width:850px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}main{padding:12px}header{padding:14px}}
+</style></head><body><header><div><h1>HY-RIDER &nbsp; / &nbsp; F1TENTH</h1><small>한양대학교 ERICA 자율주행 경진대회 · 초기 시뮬레이션</small></div><span id="conn" class="warn">연결 중</span></header><main>
+<div class="stats"><div class="stat"><small>주행 속도</small><div class="val" id="speed">—</div></div><div class="stat"><small>시뮬레이션 시간</small><div class="val" id="time">—</div></div><div class="stat"><small>현재 LAP</small><div class="val" id="lap">—</div></div><div class="stat"><small>차량 상태</small><div class="val" id="status">—</div></div><div class="stat"><small>구간단속 (20초 이상)</small><div class="val" id="zone">—</div></div></div>
+<div class="toolbar" style="flex-wrap:wrap;margin-bottom:12px;font-variant-numeric:tabular-nums">
+<select id="rate" aria-label="실행 속도"><option value="realtime">실시간 모드</option><option value="fast">고속 학습 모드</option></select>
+<label><input type="checkbox" id="visual" checked> 지도·센서 표시</label>
+<span id="wall">실제 경과 0.00 s</span><strong id="rtf" style="color:#8bdabb">RTF —</strong>
+<span id="average"></span></div>
+<div class="toolbar" style="flex-wrap:wrap;margin-bottom:12px">
+<select id="obstacles" aria-label="하단 장애물 배치" title="변경하면 현재 시나리오를 초기화합니다"><option>Vehicle</option><option>Cone</option><option>Mixed</option><option>Random</option></select>
+<strong id="layoutName" style="color:#80d8cf"></strong>
+<strong id="raceState"></strong><span id="times"></span><span id="spawned"></span><span id="phase"></span>
+</div><div class="layout"><section class="panel"><h2><span>트랙 / 차량 궤적</span><small id="trackSize">외측 7.18 × 4.18 m</small></h2><div class="map"><canvas id="map" width="900" height="575"></canvas></div><div class="legend"><label style="color:#64edff"><input type="checkbox" id="slices"> LiDAR 단면</label><label style="color:#ff9185"><input type="checkbox" id="bodies"> 충돌 영역</label><label style="color:#7baafa"><input id="path1" type="checkbox" checked> LAP 1 기준</label><label style="color:#f4a1d5"><input id="path2" type="checkbox" checked> LAP 2 기준</label><span style="color:#ffbe65">● 추종 목표</span><span><i class="dot" style="background:#42d9b1"></i>차량 및 궤적</span><span><i class="dot" style="background:#89d457"></i>LiDAR</span><span><i class="dot" style="background:#f5d33e"></i>차선변경 구간</span></div><div class="toolbar"><select id="scenario"><option value="1">LAP 1 · 속도전</option><option value="2">LAP 2 · 미션주행</option><option value="3">FULL RACE · 대회 통합</option></select><button id="reset">초기화</button><button id="random">장애물 재배치</button><button id="signal">신호등 전환</button></div><div class="toolbar"><button id="start">시작 (Enter)</button><label id="autoLabel"><input id="automatic" type="checkbox"> 자동 녹색 <span id="delay"></span></label><button id="manual">수동 주행</button><button id="demo">경로 추종 데모</button><button id="algorithm">알고리즘 테스트</button><button id="record">기록 시작</button><button id="pause" class="active">일시정지</button><span class="status" id="mode">PAUSED</span></div><div class="range"><label for="steer">조향 명령</label><input id="steer" type="range" min="45" max="135" value="90"><span id="steerValue">90</span></div><div class="range"><label for="throttle">속도 명령</label><input id="throttle" type="range" min="90" max="119" value="90"><span id="throttleValue">90</span></div><div id="expert" class="key" style="color:#8bdabb"></div><div id="telemetry" class="key"></div><div class="key">수동 주행: ↑/↓ 속도, ←/→ 조향, Space 정지. 시작 또는 Enter로 Expert 주행 · FULL RACE는 녹색 신호 후 자동 출발합니다.</div></section><div class="right"><section class="panel"><h2><span>전방 카메라 · BGR8</span><small>640 × 480 · 20 Hz</small></h2><img class="visual" id="camera" alt="차량 전방 합성 카메라 영상"></section><section class="panel"><h2><span>LiDAR Scan</span><small>RPLIDAR A1 · 360° · 5.5 Hz</small></h2><canvas id="lidar" width="500" height="250"></canvas></section></div></div><div class="foot">실측: 트랙 외측 가로·세로. 차량·차선·센서 제원 및 미션 배치는 추정값이며 config.yaml에서 변경 가능. 차선 상태는 현재 차량 중심 기준이며 공식 페널티 판정은 미구현.</div></main>
+<script>
+const $=id=>document.getElementById(id),cv=$('map'),ctx=cv.getContext('2d'),lc=$('lidar'),lx=lc.getContext('2d');let s=null,mode='paused',busy=false,texture=new Image(),keys=new Set();texture.src='/map.png';texture.onload=()=>s&&draw(s);let last=performance.now(),accum=0;
+async function api(url,data){let r=await fetch(url,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:undefined);let d=await r.json();if(!r.ok)throw Error(d.error);return d}
+for(const key of ['path1','path2','slices','bodies'])$(key).onchange=()=>s&&draw(s);
+function timing(q){
+ $('rate').value=q.rate;
+ $('obstacles').value=q.obstacle_mode;
+ $('layoutName').textContent='하단 '+q.layout+' · Seed '+q.seed;
+ $('time').textContent=q.elapsed.toFixed(2)+' s';
+ $('wall').textContent='실제 경과 '+q.wall.toFixed(2)+' s';
+ $('rtf').textContent='현재 RTF '+q.rtf.toFixed(3);
+ $('average').textContent='평균 '+q.average_rtf.toFixed(3);
+ if(q.runtime_error)throw Error(q.runtime_error);
+}
+function draw(q){
+timing(q);
+if(!$('visual').checked){
+ $('raceState').textContent=q.mission;
+ $('lap').textContent='LAP '+q.lap;
+ $('record').textContent=q.recording?'기록 종료':'기록 시작';
+ $('start').disabled=q.mission!=='READY';
+ $('zone').textContent=q.zone_time==null?'—':q.zone_time.toFixed(2)+' s';
+ if(q.finished||q.collision)setMode('paused');
+ return;
+}
+$('expert').textContent=q.phase ? q.phase+' · 횡오차 '+(q.lateral_error*100).toFixed(2)+' cm · 목표 속도 '+q.target_speed.toFixed(2)+' m/s' : '차체 이탈 '+q.departures+'회';
+
+const seconds=v=>v==null?'—':v.toFixed(2)+' s';
+$('raceState').textContent=(q.scenario===3?'FULL RACE':'LAP '+q.scenario)+' · '+q.mission;
+$('times').textContent='LAP 1 '+seconds(q.lap_elapsed[1])+' / LAP 2 '+seconds(q.lap_elapsed[2]);
+$('spawned').textContent='빨간 콘 '+(q.flags.red_cone_spawned?'1':'0')+' · 하단 장애물 '+q.objects.filter(o=>o.role==='passing').length+'개';
+$('phase').textContent=({READY:'출발 대기',LAP1_RUNNING:'속도전',LAP1_FINISH_APPROACH:'정지 구역 접근',WAIT_GREEN:q.finished?'정차 완료 · 종료':'녹색 대기',LAP2_RUNNING:'미션 출발',LAP2_CONE_ZONE:'콘 진입',LAP2_CONE_PASS:'콘 통로',LAP2_TRACK_RETURN:'트랙 복귀',LAP2_OBSTACLE_ZONE:'차선변경',LAP2_OBSTACLES_CLEARED:'방해차량 구간 통과',LAP2_SPEED_ZONE:'구간단속',LAP2_FINISH_APPROACH:'결승 접근',LAP2_BRAKING:'결승 통과 · 감속',RACE_FINISHED:(q.valid_route&&q.zone_pass&&!q.departures?'완주 성공':'완주 · 판정 확인')+' · IR '+seconds(q.ir_total),RACE_FAILED:'미션 실패'})[q.mission];
+$('autoLabel').hidden=q.scenario!==3;
+$('automatic').checked=q.auto_green;
+$('automatic').disabled=q.green_delay==null;
+$('delay').textContent=q.green_delay==null?'':q.green_delay+'초';
+$('start').disabled=q.mission!=='READY';
+$('demo').disabled=q.finished||q.collision;
+if(q.finished||q.collision)setMode('paused');
+
+$('telemetry').textContent=q.status_text+' · '+q.mission+' · '+q.scan.length+' beams · 카메라 #'+q.sync.camera_seq+' / 스캔 #'+q.sync.scan_seq+' · Δt '+(q.sync.dt*1000).toFixed(1)+' ms';
+$('record').textContent=q.recording?'기록 종료':'기록 시작';
+let [x,y,a]=q.pose,b=q.track.bounds,W=cv.width,H=cv.height;let k=Math.min(W/(b[2]-b[0]),H/(b[3]-b[1])),ox=(W-(b[2]-b[0])*k)/2,oy=(H-(b[3]-b[1])*k)/2;let p=(x,y)=>[ox+(x-b[0])*k,oy+(b[3]-y)*k];ctx.clearRect(0,0,W,H);ctx.fillStyle='#2b3035';ctx.fillRect(0,0,W,H);if(texture.complete&&texture.naturalWidth)ctx.drawImage(texture,ox,oy,(b[2]-b[0])*k,(b[3]-b[1])*k);
+ctx.save();
+for(const [id,path,color] of [['path1',q.reference1,'#7baafa'],['path2',q.reference2,'#f4a1d5']]){
+ if(!$(id).checked)continue;
+ ctx.strokeStyle=color;ctx.lineWidth=1.7;ctx.setLineDash(id==='path1'?[7,6]:[3,4]);
+ ctx.beginPath();path.forEach((v,i)=>i?ctx.lineTo(...p(...v)):ctx.moveTo(...p(...v)));ctx.stroke();
+}
+ctx.restore();
+ctx.strokeStyle='#41d9b0dd';ctx.lineWidth=2;ctx.beginPath();q.history.forEach((v,i)=>i?ctx.lineTo(...p(...v)):ctx.moveTo(...p(...v)));ctx.stroke();let [px,py]=p(x,y);ctx.strokeStyle='#a0df6033';ctx.fillStyle='#a0df60b0';ctx.lineWidth=1;q.scan.forEach((r,i)=>{if(r===null||r>2)return;let [sx,sy,sa]=q.scan_pose,angle=sa+q.scan_start+i*q.scan_step,[ex,ey]=p(sx+r*Math.cos(angle),sy+r*Math.sin(angle));if(i%8===0){ctx.beginPath();ctx.moveTo(...p(sx,sy));ctx.lineTo(ex,ey);ctx.stroke()}ctx.fillRect(ex-1,ey-1,2,2)});q.objects.forEach(o=>{let [xx,yy]=p(o.x,o.y);ctx.fillStyle='rgb('+o.color.join(',')+')';if(o.kind==='cone'){let base=o.base||o.radius*2;ctx.fillRect(xx-base*k/2,yy-base*k/2,base*k,base*k);ctx.strokeStyle='#24272a';ctx.strokeRect(xx-base*k/2,yy-base*k/2,base*k,base*k)}else{ctx.fillRect(xx-o.length*k/2,yy-o.width*k/2,o.length*k,o.width*k);ctx.strokeStyle='#dae1e8';ctx.strokeRect(xx-o.length*k/2,yy-o.width*k/2,o.length*k,o.width*k)}
+ if($('bodies').checked){
+  const l=(o.length||o.base)*k,w=(o.width||o.base)*k;
+  ctx.fillStyle='#ff755233';ctx.strokeStyle='#ff9185';ctx.lineWidth=1.6;
+  ctx.fillRect(xx-l/2,yy-w/2,l,w);ctx.strokeRect(xx-l/2,yy-w/2,l,w);
+ }
+ if($('slices').checked&&o.section){
+  const part=o.section,[sx,sy]=p(part.x,part.y);
+  ctx.fillStyle='#00efff';ctx.strokeStyle='#05242a';ctx.lineWidth=1;
+  ctx.beginPath();
+  if(part.shape==='circle')ctx.arc(sx,sy,part.radius*k,0,Math.PI*2);
+  else ctx.rect(sx-part.length*k/2,sy-part.width*k/2,part.length*k,part.width*k);
+  ctx.fill();ctx.stroke();
+ }
+});q.signs.forEach(o=>{let [xx,yy]=p(o.panel_x,o.panel_y),r=o.diameter*k/2;ctx.fillStyle='#f9f9f0';ctx.strokeStyle='#d92826';ctx.lineWidth=Math.max(2,r*.18);ctx.beginPath();ctx.arc(xx,yy,r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#111';ctx.font='bold '+Math.max(8,r*.55)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.label,xx,yy)});let sig=p(q.light.x,q.light.y);ctx.fillStyle=({red:'#ef514d',yellow:'#ffcb35',green:'#49df85'})[q.signal];ctx.beginPath();ctx.arc(...sig,7,0,Math.PI*2);ctx.fill();ctx.save();ctx.translate(px,py);ctx.rotate(-a);let l=q.vehicle.length*k,w=q.vehicle.width*k;ctx.fillStyle='#49d8bb';ctx.beginPath();ctx.moveTo(l*.50,0);ctx.lineTo(l*.35,-w*.50);ctx.lineTo(l*.15,-w*.50);ctx.lineTo(l*.05,-w*.45);ctx.lineTo(-l*.25,-w*.45);ctx.lineTo(-l*.50,-w*.35);ctx.lineTo(-l*.50,w*.35);ctx.lineTo(-l*.25,w*.45);ctx.lineTo(l*.05,w*.45);ctx.lineTo(l*.15,w*.50);ctx.lineTo(l*.35,w*.50);ctx.closePath();ctx.fill();ctx.strokeStyle='#c5ffef';ctx.stroke();ctx.fillStyle='#112926';ctx.fillRect(l*.12,-w*.40,l*.25,w*.8);ctx.fillStyle='white';ctx.beginPath();ctx.moveTo(l/2+6,0);ctx.lineTo(l/2-3,-5);ctx.lineTo(l/2-3,5);ctx.fill();ctx.restore();
+if(q.target){ctx.save();ctx.fillStyle='#ffbe65';ctx.beginPath();ctx.arc(...p(...q.target),5,0,Math.PI*2);ctx.fill();ctx.restore()}
+let cw=lc.width,ch=lc.height;lx.clearRect(0,0,cw,ch);let center=[cw/2,ch/2],scale=ch/5;lx.strokeStyle='#3c4a56';for(let r of [.5,1,1.5,2]){lx.beginPath();lx.arc(...center,r*scale,0,Math.PI*2);lx.stroke()}lx.fillStyle='#78dcb1';q.scan.forEach((r,i)=>{let a=q.scan_start+i*q.scan_step;if(r!==null&&r<=2.4)lx.fillRect(center[0]-r*Math.sin(a)*scale,center[1]-r*Math.cos(a)*scale,2,2)});lx.fillStyle='#dce9ef';lx.fillRect(center[0]-4,center[1]-7,8,14);lx.font='12px system-ui';lx.fillText('FRONT',center[0]-20,14);lx.fillText('0.5 m / ring',8,ch-8);$('trackSize').textContent='외측 '+q.track.width.toFixed(2)+' × '+q.track.height.toFixed(2)+' m';$('speed').textContent=q.speed.toFixed(2)+' m/s';$('time').textContent=q.elapsed.toFixed(1)+' s';$('lap').textContent='LAP '+q.lap;$('status').textContent=q.collision?'충돌':q.outside?'차선 밖':'정상';$('status').className='val '+(q.collision?'bad':q.outside?'warn':'good');$('zone').textContent=q.zone_time!==null?q.zone_time.toFixed(1)+' s':q.zone_elapsed!==null?q.zone_elapsed.toFixed(1)+' s':'—';$('zone').className='val '+(q.zone_time!==null?(q.zone_pass?'good':'bad'):'');$('camera').src=q.camera;$('conn').textContent='● F1TENTH 연결됨';$('conn').className='good';$('signal').textContent='신호등: '+(({red:'적색',yellow:'황색',green:'녹색'})[q.signal])}
+function setMode(m){mode=m;for(let name of ['manual','demo','algorithm','pause'])$(name).classList.toggle('active',name===(m==='paused'?'pause':m));$('mode').textContent=m.toUpperCase();if(m==='paused'){$('throttle').value=90;$('steer').value=90;showSliders()}}
+function showSliders(){$('steerValue').textContent=$('steer').value;$('throttleValue').textContent=$('throttle').value}function handleKeys(){if(mode!=='manual')return;if(keys.has('ArrowUp'))$('throttle').value=Math.min(119,+$('throttle').value+1);if(keys.has('ArrowDown'))$('throttle').value=Math.max(90,+$('throttle').value-1);if(keys.has('ArrowLeft'))$('steer').value=Math.max(45,+$('steer').value-3);else if(keys.has('ArrowRight'))$('steer').value=Math.min(135,+$('steer').value+3);else if(keys.size)$('steer').value=90;showSliders()}
+function update(data){
+ s={...s,...data};
+ $('scenario').value=s.scenario;
+ draw(s);
+}
+function failed(e){$('conn').textContent='연결 오류 '+e.message;$('conn').className='bad'}
+async function tick(){
+ if(busy)return;
+ busy=true;
+ try{
+  if(!s){
+   const initial=await api('/state');
+   if(initial.running)setMode(initial.mode);
+   update(initial);
+  }else if(mode!=='paused'){
+   if(mode==='manual'){
+    handleKeys();
+    update(await api('/drive',{mode,steering:+$('steer').value,speed:+$('throttle').value,compact:!$('visual').checked}));
+   }else{
+    update(await api($('visual').checked?'/view':'/metrics'));
+   }
+   if(!s.running)setMode('paused');
+  }
+ }catch(e){failed(e)}finally{busy=false}
+}
+async function action(path,data){
+ while(busy)await new Promise(r=>setTimeout(r,10));
+ busy=true;
+ try{update(await api(path,data))}catch(e){failed(e)}finally{busy=false}
+}
+async function drive(requested){
+ setMode(requested);
+ await action('/drive',{mode:requested,steering:+$('steer').value,speed:+$('throttle').value,compact:!$('visual').checked});
+}
+$('rate').onchange=()=>action('/clock',{rate:$('rate').value});
+$('visual').onchange=()=>{
+ const visible=$('visual').checked;
+ for(const el of document.querySelectorAll('.map,.right,.legend,#telemetry,#expert,#phase,#spawned,#times'))el.style.display=visible?'':'none';
+ if(visible)action('/state',{});
+};
+$('start').onclick=()=>drive('demo');
+window.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.repeat&&document.activeElement===document.body)$('start').click()});
+$('automatic').onchange=()=>action('/automatic',{on:$('automatic').checked});
+$('algorithm').onclick=()=>drive('algorithm');
+$('record').onclick=()=>action('/record',{on:!s?.recording});
+$('manual').onclick=()=>drive('manual');$('demo').onclick=()=>{drive('demo')};$('pause').onclick=()=>{setMode('paused');action('/pause',{})};$('reset').onclick=()=>{setMode('paused');action('/reset',{lap:+$('scenario').value,obstacles:$('obstacles').value,seed:1})};$('random').onclick=()=>{setMode('paused');action('/reset',{lap:+$('scenario').value,obstacles:$('obstacles').value,seed:2+Math.floor(Math.random()*2147483646)})};$('scenario').onchange=$('reset').onclick;$('obstacles').onchange=$('reset').onclick;$('signal').onclick=()=>action('/signal',{});$('steer').oninput=showSliders;$('throttle').oninput=showSliders;window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)&&!['INPUT','SELECT'].includes(document.activeElement.tagName)){e.preventDefault();if(e.key===' '){$('pause').click();return}keys.add(e.key)}});window.addEventListener('keyup',e=>{keys.delete(e.key);if(e.key==='ArrowLeft'||e.key==='ArrowRight'){$('steer').value=90;showSliders()}});window.addEventListener('blur',()=>{keys.clear();if(mode==='manual')$('pause').click()});setInterval(tick,100);tick();
+</script></body></html>

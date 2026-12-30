@@ -1,0 +1,218 @@
+# All geometry in metres; angles in degrees.
+track:
+  outer_width: 7.18
+  outer_height: 4.18
+  outer_corner_radius: 1.105
+  inner_corner_radius: 0.74
+  straight_lane_width: 0.365
+  curve_lane_width: 0.365
+  line_width: 0.0355
+  passing_lane_width: 0.365
+  passing_start_ratio: 0.14
+  passing_end_ratio: 0.86
+  start_line_x_ratio: 0.36
+  start_front_gap: 0.01
+  start_y_offset: 0.0
+  start_board_offset: 0.01
+  margin: 0.55
+  resolution: 0.01
+vehicle:
+  length: 0.44
+  width: 0.180
+  height: 0.285
+  wheelbase: 0.275
+  track_width: 0.15
+  wheel_diameter: 0.08
+  front_overhang: 0.105
+  rear_overhang: 0.060
+  roof_height: 0.215
+  hood_height: 0.13
+  bumper_height: 0.07
+  max_steer_deg: 30
+  max_speed: 1.3
+  acceleration: 1.5
+  command_hz: 30
+  steering_command_delta: 15
+  platform: HUINS AI LAB CAR-III
+  drive_est: rear
+  steering: front
+  motor_est: TAMIYA DC
+  servo: MG946R
+  gym_lr_ratio: 0.52
+  gym_overrides: {mu: 1.0489, sv_max: 3.2, sv_min: -3.2}
+  steering_delay_ticks_90hz: 2
+  braking_limit: null
+camera:
+  model: ABKO APC850
+  width: 640
+  height: 480
+  encoding: bgr8
+  hz: 20
+  advertised_deg: 110
+  hfov_deg: 90
+  K: null
+  D: null
+  height_m: 0.237
+  ahead_of_lidar_m: 0.078
+  left_m: 0
+  pitch_deg: 19
+lidar:
+  model: SLAMTEC RPLIDAR A1
+  rear_axle_x: 0.190
+  left_m: 0
+  height_m: 0.274
+  front_deg: 180
+  hz: 5.5
+  samples_per_second: 8000
+  beams: null
+  angle_min: 0.0
+  angle_increment: null
+  range_min: 0.15
+  range_max: 12.0
+timeouts: {camera: 0.40, lidar: 0.50, motor: 0.25}
+events:
+  lap1_signal: green
+  lap2_signal: red
+  # Estimated rear bumper gates relative to geometric exits.
+  corner_exit_offset_m: 0.0
+  passing_exit_offset_m: 0.0
+  green_after_stop_s: 3.0  # estimated, null for manual
+  zone_target_s: 21.0
+  ir_from_rear: 0.38
+signal: {finish_dx: 0, outside_m: 0.14, height: 0.293, lamp: 0.040, width: 0.065, spacing: 0.052}
+passing_obstacles:
+  mode: Vehicle
+  vehicle_color: [135,147,161]
+  cone_color: [255,135,28]
+  # Estimated scanner housing and support. Positions relative to vehicle centre.
+  turret_diameter: 0.070
+  turret_bottom: 0.245
+  mount_length: 0.095
+  mount_width: 0.085
+  # One x interval per obstacle, alternating lanes as before.
+  x_ratios: [[0.27,0.44],[0.57,0.73]]
+mission:
+  cone_radius: 0.0675
+  cone_top_diameter: 0.035
+  cone_height: 0.315
+  cone_base: 0.165
+  green_cone_count: 21
+  red_cone_count: 1
+  green_cone_color: [120,225,45]
+  red_cone_color: [245,80,35]
+  lava_random_jitter: 0.025
+  red_align_index: 0
+  red_cone_y: 3.9975
+  lava_points:
+    # Inner edge from top lane to left lane
+    - [1.330,3.680]
+    - [1.275,3.450]
+    - [1.155,3.200]
+    - [1.250,2.950]
+    - [1.285,2.720]
+    - [1.150,2.480]
+    - [0.970,2.240]
+    - [0.740,2.205]
+    - [0.495,2.195]
+    # Outer edge with flared entrance
+    - [2.040,3.680]
+    - [1.850,3.450]
+    - [1.760,3.210]
+    - [1.815,2.970]
+    - [1.850,2.720]
+    - [1.760,2.460]
+    - [1.660,2.170]
+    - [1.510,1.980]
+    - [1.280,1.820]
+    - [1.005,1.745]
+    - [0.740,1.725]
+    - [0.530,1.670]
+  speed_zone_min_seconds: 20
+signs:
+  40:
+    x: 7.3037
+    y: 1.7189
+    panel_x: 7.3037
+    panel_y: 2.4221
+    diameter: 0.10
+    height: 0.255
+    label: "40"
+  80:
+    # Both x coordinates follow Track.stop_x.
+    panel_y: 4.4535
+    diameter: 0.10
+    height: 0.255
+    label: "80"
+
+# source: measured | drawing | calculated | estimated
+parameter_sources:
+  track.outer_width: measured
+  track.outer_height: measured
+  track.outer_corner_radius: drawing
+  track.inner_corner_radius: drawing
+  track.straight_lane_width: estimated
+  track.curve_lane_width: calculated
+  track.line_width: calculated
+  track.passing_lane_width: estimated
+  track.start_line_x_ratio: estimated
+  track.start_front_gap: estimated
+  track.start_y_offset: estimated
+  track.start_board_offset: estimated
+  mission.cone_height: measured
+  mission.cone_base: measured
+  mission.green_cone_count: configured
+  mission.red_cone_count: configured
+  mission.green_cone_color: estimated
+  mission.red_cone_color: estimated
+  mission.lava_random_jitter: estimated
+  mission.red_align_index: configured
+  mission.red_cone_y: estimated
+  mission.lava_points: estimated
+  signs.40.x: estimated
+  signs.40.y: estimated
+  signs.40.panel_x: estimated
+  signs.40.panel_y: estimated
+  signs.40.diameter: measured
+  signs.40.height: measured
+  signs.80.x: calculated
+  signs.80.y: calculated
+  signs.80.panel_x: calculated
+  signs.80.panel_y: estimated
+  signs.80.diameter: measured
+  signs.80.height: measured
+  vehicle.length: drawing
+  vehicle.width: drawing
+  vehicle.height: estimated
+  vehicle.wheelbase: estimated
+  vehicle.track_width: estimated
+  vehicle.wheel_diameter: drawing
+  vehicle.front_overhang: estimated
+  vehicle.rear_overhang: estimated
+  vehicle.roof_height: drawing
+  vehicle.hood_height: drawing
+  vehicle.bumper_height: drawing
+
+  mission.cone_radius: calculated
+  mission.cone_top_diameter: measured
+  signal.height: measured
+  signal.lamp: measured
+  camera.mount: estimated
+  camera.hfov_deg: estimated
+  lidar.mount: estimated
+  lidar.beams_default: calculated
+  passing_obstacles.upper_geometry: estimated
+  passing_obstacles.positions: estimated
+  vehicle.dynamics: estimated
+  camera.encoding: skeleton
+  camera.hz: skeleton
+  camera.width: skeleton
+  camera.height: skeleton
+  lidar.hz: nominal
+  lidar.range_min: nominal
+  lidar.range_max: nominal
+  lidar.samples_per_second: nominal
+  lidar.front_deg: skeleton
+  timeouts: skeleton
+  mission.speed_zone_min_seconds: rule
+  events: estimated
+unknown: {actual_hfov: null, cg: null, mass: null, inertia: null, tire_mu: null, steering_map: null, speed_map: null, latency: null, actual_scan_hz: null, lamp_centers: null}
