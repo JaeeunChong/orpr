@@ -1,0 +1,15 @@
+.analysis/
+__pycache__/
+*.db3*
+*.mcap
+*.bag
+*.npz
+*.log
+review_*/
+*.mp4
+case_*.json
+notes_*.json
+HY-RIDER-runs/
+
+HY_case_*.json
+HY_notes*.json

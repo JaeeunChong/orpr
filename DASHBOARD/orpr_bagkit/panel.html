@@ -1,0 +1,864 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HY-RIDER · 주행 기록실</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f5;color:#13334a;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Noto Sans CJK KR",sans-serif;letter-spacing:-.25px}
+header,nav,main{padding:0 max(calc((100vw - 1210px)/2),20px)}header{padding-top:15px;padding-bottom:15px;background:#102738;color:white}
+header,.row,.between,.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.between,header{justify-content:space-between}header b{font:bold 17px Arial;letter-spacing:1.8px;color:#6de9cb}header button{background:#1b3a4d;color:#dff5f5;border-color:#466170}
+nav{display:flex;gap:16px;background:white;border-bottom:1px solid #d7e0e6;overflow:auto}nav button{border:0;border-radius:0;border-bottom:3px solid transparent;padding:13px 7px;white-space:nowrap;color:#526778}nav button.active{border-color:#068672;color:#006556}
+button,input,select{min-width:0;background:white;color:inherit;border:1px solid #c9d6df;border-radius:7px;font:inherit;padding:8px 11px}
+input,select{max-width:100%}button{cursor:pointer;font-weight:600}button:disabled{opacity:.43;cursor:default}button:hover:enabled{color:#007669;border-color:#007669}button.go,button.go:hover{background:#007666;color:white;border-color:#007666}button.stop{background:#a43a2f;color:white;border-color:#a43a2f}
+h1{font-size:23px;margin:0;letter-spacing:-1px}h2{margin:0 0 11px;font-size:16px}p{margin:6px 0}small,.hint{font-size:12.5px;color:#587082;overflow-wrap:anywhere}main{padding-top:18px;padding-bottom:30px}.wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin:15px 0}.card,details{border:1px solid #d6e0e5;background:white;padding:17px;border-radius:12px;min-width:0}
+.stat{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+.stat div{background:white;padding:12px 16px;border:1px solid #d6e0e5;border-radius:10px}.stat strong{display:block;font-size:19px}
+#screen{background:#132b39;color:#c1d8e1;aspect-ratio:16/8;display:flex;align-items:center;justify-content:center;border-radius:8px;margin:12px 0;overflow:hidden;text-align:center}#screen img{width:100%;height:100%;object-fit:contain;min-height:0}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:9px}.form input,.form select{display:block;width:100%;margin-top:3px;font-size:13px}label{font-size:13px;color:#395267}
+.tag,#msg{background:#e3f4f0;color:#006654;border-radius:6px;padding:7px 11px;font-size:13px}#msg{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}#msg.err,.warn{background:#fff1d3;color:#81440e}.warn{border-radius:7px;padding:10px 13px;margin:12px 0}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600}pre{max-height:180px;overflow:auto;white-space:pre-wrap;font-size:12px;overflow-wrap:anywhere}#extras label{display:block}.actions{margin:12px 0}iframe{width:100%;height:1180px;border:0}a{color:#00746a}.fill{flex:1}#results button{text-align:left;overflow-wrap:anywhere;display:block;width:100%;margin:5px 0}.hidden,[hidden]{display:none!important}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair iframe{height:485px}.pair select{width:100%}#plot{width:100%;height:210px}li{margin:6px 0}.mono{font-family:monospace}
+@media(max-width:850px){.wrap,.pair{grid-template-columns:1fr}.stat{grid-template-columns:1fr 1fr}nav{gap:6px}main{padding:12px}.form{grid-template-columns:1fr}iframe{height:1630px}}
+#review{display:block;margin:8px 0 0;height:calc(100dvh - 148px);min-height:578px;border-radius:10px}
+main.reviewing{padding:8px 10px 0}main.reviewing h1{font-size:15px}
+main.reviewing select{padding:5px}header{padding-top:7px;padding-bottom:7px}
+#markbar{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:7px 0 10px}
+#markbar button,.actions button{padding:6px 8px;font-size:13px}
+#markbar button{color:#006c61;border-color:#acdad0;background:#effcf8}
+#markbar button.chosen{background:#007663;color:white}#markstatus{display:block;color:#006756;font-weight:bold;margin-top:6px}
+#liveview{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:6px;margin:7px 0}#liveview>div{position:relative;margin:0;background:#101e2f;border-radius:8px;aspect-ratio:auto;height:clamp(146px,24vh,230px)}
+#livepoints{width:100%;height:100%}#nocam{font-size:12px}#quick{gap:6px;margin:6px 0}#roles{max-height:45vh;overflow:auto;padding-right:4px}
+#recActions{padding-bottom:4px}.stat{margin:6px 0;gap:8px}.stat div{padding:8px 12px}
+#markbar button:disabled{opacity:.65}#sel,#second{min-width:80px}#roles select{padding:6px 7px}
+@media(max-width:960px){#review{height:1500px}#markbar{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:960px) and (max-height:810px){
+header{padding-top:3px;padding-bottom:3px}main{padding-top:6px}nav button{padding:8px 10px}h1{font-size:18px}h2{font-size:15px;margin:0 0 5px}#msg{padding:3px 8px;margin-bottom:4px}
+.stat div{padding:4px 12px}.stat strong{font-size:16px}.wrap{margin:7px 0}.card{padding:10px}
+#liveview>div{height:clamp(136px,22vh,173px)}#markbar button,.actions button{padding:4px}button,select,input{padding:6px 9px}
+#markbar{margin:4px 0}.tag{padding:4px 8px}#health{min-height:24px}#markstatus{margin-top:2px}
+}
+body{background:#eef3f6}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #13ae95;outline-offset:2px}
+body.dark{background:#0a1018;color:#edf4f9;color-scheme:dark}
+body.dark :is(header,.card,details,nav,.stat div,dialog){background:#121b27;color:#edf4f9;border-color:#293747}
+body.dark :is(input,select,button:not(.stop,.go)){background:#192534;color:#d7e5ef;border-color:#36485b}
+body.dark nav button.active,body.dark #markstatus,body.dark a{color:#56e4c1;border-bottom-color:#56e4c1}
+body.dark :is(small,.hint,label){color:#a6bacb}body.dark :is(.tag,#msg){background:#163732;color:#7aedce}
+body.dark .go,body.dark #markbar button.chosen{background:#56e4c1;color:#092b21;border-color:transparent}
+body.dark .warn,body.dark #msg.err{background:#392c1f;color:#ffd194}
+header,nav{background:#121b27}nav button{background:transparent;color:#c1d2e1}nav button.active{border-color:#56e4c1;color:#56e4c1}
+header{height:48px;flex-wrap:nowrap;font-size:13px}header button,nav button{padding:5px 10px}nav{border:none;height:44px}nav button{padding:0 12px}
+#offline{margin:9px 0;padding:12px 16px;background:#163732;color:#aafae3;border-radius:10px}
+#offline button.go{background:#56e4c1;color:#082820}
+#problem{font-size:16px;padding:11px 15px}#liveData{margin:10px 0;line-height:1.8;overflow-wrap:anywhere}
+#recent{max-height:125px;overflow:auto;font-size:13px}#recent div{padding:4px 0;border-bottom:1px solid #8198a333}
+#screen{position:relative}#overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#catalog{max-height:195px;overflow:auto}#catalog button{display:block;text-align:left;width:100%;margin-top:4px}
+#catalog button.selected{border-color:#139e85}#libraryPanel{width:min(760px,95vw);border:1px solid #586e83;border-radius:13px;padding:22px}dialog::backdrop{background:#050b14aa}
+#libraryPanel select{width:100%;margin:5px 0}#libraryPanel .row{display:block}
+body.reviewMode>nav:before{content:'HY-RIDER';font:700 16px Arial;color:#56e4c1;align-self:center;letter-spacing:1.4px}
+body.reviewMode main{padding:0}body.reviewMode #review{height:calc(100dvh - 44px);margin:0;border-radius:0}
+body.reviewMode #msg{position:fixed;right:14px;top:50px;z-index:10;max-width:60vw;cursor:pointer}
+body.recording #setup,body.recording #probe,body.recording #record,body.recording #prepare{display:none}
+body.recording #stop{margin-left:auto}body.recording .wrap{margin-top:8px}
+@media(max-width:850px){header{height:auto;flex-wrap:wrap}nav{gap:4px}body.reviewMode>nav:before{display:none}nav button{padding:0 6px}}
+body.dark #markbar button:not(.chosen){background:#192534;color:#b6d9df;border-color:#3c5963}
+body.dark .tag.warn{color:#ffcc7c;background:#34291d}body .tag.off,body.dark .tag.off{background:#7a94aa22;color:#7890a5}
+body.dark nav button:not(.active){background:transparent;border-color:transparent}body.dark nav button.active{background:#163732}
+#health .tag{margin:0}body.dark .warn{border:1px solid #634b26}#liveData{max-height:104px;overflow:auto}
+#pending{margin-top:5px}#recTitle{overflow-wrap:anywhere}
+#sensorDialog{border:1px solid #587082;border-radius:15px;padding:20px;width:min(900px,95vw);max-height:92dvh}
+#sensorTable{max-height:48vh;overflow:auto;margin:10px 0 16px}
+#sensorTable table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
+#sensorTable td,#sensorTable th{padding:7px 10px;border-bottom:1px solid #8aa0b633;overflow-wrap:anywhere}
+#sensorTable th{position:sticky;top:0;background:#192534;color:white}
+#sensorTable .ok{color:#00856e}body.dark #sensorTable .ok{color:#56e4c1}
+#sensorTable .off{opacity:.65}#sensorTable .warn,.attention,body.dark button.attention{color:#a15813;background:#fff2d9}
+body.dark #sensorTable .warn,body.dark .attention,body.dark button.attention{color:#ffca7d;background:#382b1c}
+#sensorCount{padding:4px 12px;font-size:13px}#powerCard{cursor:pointer}#powerCard:hover{border-color:#12b58e}#powerDetail{padding:10px;border-radius:8px;background:#159b831c}
+#health{gap:4px}#health span{padding:3px 7px;font-size:12px}#diagnoses{max-height:10vh}
+@media(min-width:851px){.stat{grid-template-columns:1.25fr .85fr 1fr 1fr 1.15fr}}
+@media(max-height:760px) and (min-width:960px){body.recording .card{padding:9px}body.recording #liveview>div{height:135px}body.recording #liveview{margin:4px 0}body.recording .wrap p{margin:3px 0}body.recording #quick{margin:3px 0}}
+#fieldMarks,body.recording #prepHelp,body.offline:not(.recording):not(.seeSetup) #fieldControls{display:none}
+body.recording #fieldMarks{display:block}
+body.offline:not(.recording) #fieldSettings:has(#pending:not([hidden])) #fieldControls{display:block}
+#demoSensors{background:transparent;border:1px solid #76ac9e;color:#d1f5ea}
+#prepHelp{border-top:1px solid #8399ab40;margin-top:14px;padding-top:12px}
+#checklist .between,.guideLine{border-bottom:1px solid #8399ab35;padding:9px 0}
+#checklist .between{font-size:13px}#offlineHelp{margin:4px 8px 12px}
+.guideLine p{margin:5px 0;font-size:14px;color:#536878}body.dark .guideLine p{color:#b7c7d8}
+.guideLine b{color:#007969}body.dark .guideLine b{color:#65e4cb}#offlineHelp .row{margin-top:18px}
+#extraRoles{margin-top:10px}#health .tag.off,body.dark #health .tag.off{color:#718294;background:#7890a520}
+#health .tag.warn,body.dark #health .tag.warn{color:#ffd791;background:#563b1c}
+#fieldGrid .card{border-radius:12px}#recTitle{margin-bottom:0}
+body:not(.recording) #stop{display:none}body:not(.recording) #recActions{margin-bottom:6px}
+#fieldControls:has(#empty:not([hidden])) #moreRoles{display:none}
+#sensorDialog[open] #sensorTable th{white-space:nowrap}#sensorTable td.status{min-width:116px}
+#sensorDialog #sensorTable td:nth-child(2){max-width:260px}
+#sensorDialog #sensorTable td.status.warn{padding:6px 10px}
+@media(max-width:820px){#sensorTable table{min-width:660px}}
+#debugPane{height:calc(100dvh - 44px);display:block}body.reviewMode #debugPane{width:100%}
+/* Shared field navigation and recorder */
+body{--accent:#006858;--soft:#51677a;--stroke:#d6e0e5;--top:60px;font-variant-numeric:tabular-nums}
+body.dark{--accent:#61e3c2;--soft:#a4b9cc;--stroke:#293747}
+header,.dark header{position:sticky;top:0;z-index:20;height:auto;padding:0;display:block;border-bottom:1px solid var(--stroke);background:#111c2a;color:#e3f0fa}
+.topline,.wordmark{display:flex;align-items:center}
+.topline{min-height:59px;gap:22px;max-width:1700px;margin:auto;padding:0 2vw}
+.wordmark{gap:7px;color:#64e9ca;letter-spacing:1px;font:italic 700 16px Arial;white-space:nowrap}
+header nav,body.dark header nav{padding:0;gap:5px;height:39px;background:transparent}
+header nav button,body.dark header nav button:not(.go){background:transparent;border-color:transparent;color:#b5c9da;border-radius:7px;padding:0 12px;font-size:14px}
+header nav button.active,body.dark header nav button.active:not(.go){background:#1b3e3d;color:#7af4d5}
+#recActions,body:not(.recording) #recActions{margin:0 0 0 auto;gap:9px;padding:0;flex-wrap:nowrap;white-space:nowrap}
+#recActions button{padding:7px 13px;font-size:14px}
+#recActions #menu{padding:7px 9px;letter-spacing:1px}
+#recActions #record{background:#ffdad7;color:#711c23;border-color:transparent}
+#recActions #record:disabled{background:#263444;color:#c0d0df;opacity:.75}
+button.stop,button.stop:hover:enabled{background:#cc3946;color:white;border-color:transparent}
+#recActions #problem{font-size:14px;background:#ffcd80;color:#372207;border:none}
+#recBadge{color:#a2b8c9;font-weight:600}
+.recording #recBadge{color:#ff9498}
+#clockRec{font:600 13px monospace}
+#clockRec:empty{display:none}
+#alarm{padding:6px 14px;background:#533516;color:#ffe1a6;text-align:center;font-weight:600}
+body.reviewMode header~main :is(#review,#debugPane){height:calc(100dvh - var(--top));min-height:0}
+body.reviewMode #msg{top:calc(var(--top) + 8px)}
+.sheet{border:1px solid var(--stroke);width:min(485px,94vw);border-radius:16px;padding:23px;overflow-wrap:anywhere}
+.sheet .actions{margin-bottom:4px}.sheet h2{margin:0 0 8px}
+#report .between{border-bottom:1px solid var(--stroke);padding:8px 0}
+#lastResult{margin:14px 0;border-left:4px solid var(--accent);overflow-wrap:anywhere}
+#lastResult.needsCheck{border-left-color:#ed9735}
+#lastResult .actions{margin:0}
+#recTitle{color:var(--accent);margin:0 0 14px;font:600 15px monospace}
+#recTitle:empty,body.recording #chooseTopics,body.recording #setup{display:none}
+#fieldHead{margin:6px 0 14px}#fieldGrid{grid-template-columns:minmax(0,1.55fr) minmax(335px,1fr);align-items:start}
+#fieldGrid .card{padding:18px}#fieldGrid details{padding:12px}
+#liveview>div{height:clamp(185px,31vh,360px);aspect-ratio:auto}
+#liveview #screen{aspect-ratio:auto}#liveview{margin:14px 0}
+#health{margin-bottom:10px;gap:6px}#health span{padding:5px 9px}
+#prepHelp{margin:0 0 18px;padding:0;border:none}
+#prepHelp>p{display:none}#checklist .between{color:var(--soft);padding:7px 0}
+#chooseTopics h2{margin:0}#prepare{margin-top:10px;grid-template-columns:1.6fr 1fr}
+#selectedRoles,#locationHint{overflow-wrap:anywhere;margin-top:12px}
+#selectedRoles{font-size:13px;color:var(--accent)}
+#setup>summary,#runDetails>summary{color:var(--accent)}
+#setup[open]>summary{margin-bottom:12px}
+#liveControls>.row{justify-content:space-between}
+#catalog,#results{color:var(--soft);font-size:13px;margin:12px 0;overflow-wrap:anywhere}
+#catalog button.selected{color:var(--accent);border-left:3px solid var(--accent)}
+.stat strong{font-size:17px}
+.guide,.steps{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.steps{grid-template-columns:repeat(3,1fr)}
+.guide .card,.steps .card{display:flex;align-items:start;flex-direction:column;padding:24px}
+.guide h2,.steps h2{margin-bottom:6px;font-size:17px}
+.guide p,.steps p{color:var(--soft);line-height:1.8;margin:2px 0 14px;word-break:keep-all}
+.guide button,.steps button{margin-top:auto}
+body.offline:not(.seeSetup) :is(#fieldGrid,#fieldHead,.stat,#fieldGrid~details){display:none}
+body.offline.seeSetup #offline .welcome{display:none}
+body #offline{background:transparent;margin:0;padding:0;color:inherit}
+.welcome{display:flex;align-items:center;justify-content:space-between;padding:36px 5%;background:linear-gradient(115deg,#122735,#10212f);border-radius:16px;color:#f2f9ff;margin-top:16px;gap:15px}
+.welcome svg{width:39%;max-height:225px}.welcome .actions{margin:22px 0 0}
+.welcome h1{font-size:29px;margin:6px 0 9px}
+.welcome p{color:#b8cddc;font-size:15px;line-height:1.8;word-break:keep-all}
+.welcome .kicker{color:#66ebcd;font-size:12px;font-weight:700;letter-spacing:1px}
+#offline #loadFile{background:#203749;color:white;border-color:#425e70}
+#offline #demoSensors{background:transparent;color:var(--accent);border-color:var(--stroke)}
+body>nav{padding:0 2vw;gap:10px;height:48px}
+body>nav #demoSensors{border-color:transparent}
+body.reviewMode>nav~main :is(#review,#debugPane){height:calc(100dvh - 48px);min-height:0}
+@media(max-width:1260px){.topline{gap:10px;padding:0 12px}.wordmark svg{display:none}
+header nav button,body.dark header nav button:not(.go){padding:0 7px;font-size:13px}#recActions button{padding:6px 9px;font-size:13px}}
+@media(max-width:1090px){.wordmark{display:none}#recActions{gap:5px}#clockRec{font-size:11px}}
+@media(max-width:960px){.topline{flex-wrap:wrap;padding:8px 12px;gap:6px}.wordmark{display:flex}header nav{order:3;flex-basis:100%}
+#fieldGrid,.steps,.guide{grid-template-columns:1fr}.welcome svg{display:none}.steps{gap:10px}.steps .card{padding:16px}
+#recActions #problem{font-size:12px}#recActions button{padding:6px 8px}.form{grid-template-columns:1fr 1fr}}
+@media(max-width:630px){.wordmark{display:none}#recActions,body:not(.recording) #recActions{margin:0;width:100%;justify-content:space-between;gap:4px;flex-wrap:wrap}
+#clockRec{font-size:10px}.welcome{padding:22px}.welcome h1{font-size:24px}.welcome p{font-size:14px}.welcome br{display:none}
+#fieldGrid .card{padding:12px}#liveview>div{height:155px}main{padding:10px}.stat strong{font-size:14px}.stat div{padding:7px}
+#liveview{grid-template-columns:1.25fr 1fr}body>nav{gap:2px}body>nav button{font-size:12px}}
+@media(min-width:961px) and (max-height:810px){
+#fieldGrid .card{padding:13px}#fieldHead{margin:4px 0 8px}#liveview>div{height:clamp(147px,25vh,197px)}
+#fieldGrid{margin-top:10px}#fieldMarks{margin-top:6px}#liveview{margin:7px 0}
+#prepHelp{margin-bottom:10px}#checklist .between{padding:4px 0}#fieldGrid details{padding:8px 10px}}
+.recording #fieldHead h1,.recording #connectFinals{display:none}
+.recording #fieldHead{margin:6px 0}
+.recording #fieldHead small{font-size:13px}
+#estimate{display:block}
+#health .tag.off,body.dark #health .tag.off{color:var(--soft)}
+#recActions #problem{min-width:82px}
+#recActions #menu{flex-shrink:0}
+body.offline:not(.seeSetup) #fieldGrid:has(#pending:not([hidden])){display:grid}
+#report .between{gap:5px}
+#results{max-height:32vh;overflow:auto}
+@media(max-width:1080px){header nav button,body.dark header nav button:not(.go){font-size:12px;padding:0 5px}}
+@media(max-width:630px){#powerCard{grid-column:1/-1}#powerCard strong{display:inline;margin-left:18px}}
+body.recording #recBadge{font-variant-numeric:tabular-nums}
+#recActions #menu{min-width:36px}
+#resultHint{max-width:710px}
+#fieldGrid .card,#fieldHead>div{min-width:0}
+#checklist .between{overflow-wrap:anywhere}
+#msg{cursor:pointer}
+</style>
+<header>
+<div class="topline">
+<div class="wordmark"><svg width="31" height="24" viewBox="0 0 42 30" aria-hidden="true"><path d="M2 26 13 4h8l-4 8h10l4-8h9L29 26h-9l4-8H14l-4 8Z" fill="currentColor"/></svg> HY-RIDER</div>
+<nav aria-label="작업 선택">
+<button data-view="0" class="active">현장 녹화</button><button data-view="4">실시간 디버깅</button>
+<button data-view="1">기록 관리</button><button data-view="2">미션 검토·비교</button>
+<button data-view="3">사용법</button></nav>
+<div id="recActions" class="row">
+<span id="recBadge" aria-live="polite">연결 확인 중</span><span id="clockRec"></span>
+<button id="problem" title="현재 주행에 확인할 시점을 남깁니다." hidden>문제 표시</button>
+<button class="go" id="record" disabled>● 녹화 시작</button>
+<button class="stop" id="stop" disabled>■ 녹화 종료</button>
+<button id="menu" aria-label="앱 설정과 종료" title="앱 설정과 종료">•••</button></div>
+</div><div id="alarm" role="alert" hidden></div>
+</header>
+<dialog id="tools" class="sheet"><div class="between"><h2>앱 관리</h2><button onclick="this.closest('dialog').close()">닫기</button></div>
+<p id="env"></p><p id="root" class="hint"></p>
+<div class="actions"><button id="theme">테마 전환</button><button id="folder">저장 폴더</button><button id="bye">앱 종료</button></div>
+<p class="hint">탭을 닫아도 Jetson에서 녹화가 계속될 수 있어요. 녹화 종료와 저장 결과를 먼저 확인하세요.</p></dialog>
+<dialog id="stopDialog" class="sheet"><h2>이번 주행을 저장하고 녹화를 끝낼까요?</h2>
+<p id="stopInfo"></p><p>차량과 카메라 노드는 계속 작동합니다.</p>
+<div class="actions"><button id="continueRec" autofocus>계속 녹화</button><button id="endRec" class="stop">종료하고 저장</button></div></dialog>
+<dialog id="inspection" class="sheet"><div class="between"><h2>저장 결과</h2><button onclick="this.closest('dialog').close()">닫기</button></div>
+<p id="checkTitle"></p><div id="report"></div><p class="hint">메타데이터의 건수와 파일 목록을 확인합니다. 간헐적으로 발행하는 토픽은 0건일 수 있어요. 구간 누락은 분석 후 ‘기록 품질’에서 확인하세요.</p>
+<div class="actions"><button class="go" id="goRun">기록 관리로 이동</button><button id="zipRun">원본 ZIP 받기</button></div></dialog>
+<main><div id="msg" role="status" title="누르면 닫힙니다" hidden></div>
+<section>
+<div class="between" id="fieldHead"><div><h1>현장 녹화</h1><small id="nextStep"></small></div>
+<div class="row"><button id="connectFinals" class="go">본선 연결</button><button id="sensorCount">센서·토픽 확인</button></div></div>
+<dialog id="sensorDialog"><div class="between"><h2 id="sensorTitle">센서·토픽 상태</h2><label><input id="issuesOnly" type="checkbox"> 점검 항목만</label><button id="dismissSensors">닫기</button></div>
+<p class="hint">발행자는 ROS 연결 정보입니다. 수신 주기는 ROS 노드의 구독 기준이며 기기 전원과 녹화 성공 여부는 별도로 확인하세요.</p><p id="powerDetail"></p><div id="sensorTable"><table><thead><tr><th>역할</th><th>토픽</th><th>발행자</th><th>수신 상태</th><th>Hz</th><th>마지막 수신</th></tr></thead><tbody id="channelRows"></tbody></table></div><h2>기기 자체 진단</h2><pre id="diagnoses"></pre>
+<p class="hint">기본 지연 표시는 배터리 5초, 연속 수신 토픽 2초입니다. 출발 신호·로그·고정 TF·이벤트는 마지막 수신 이력으로 확인합니다.</p></dialog>
+<div id="offline" hidden>
+<p class="tag">녹화 시작은 오른쪽 위에 있어요. 노트북에서 Connect.sh로 차량에 연결하고 카메라 또는 LiDAR를 선택하면 활성화됩니다.</p>
+<div class="welcome">
+<div><span class="kicker">HY-RIDER　 /　 오프라인</span><h1>주행 기록 살펴보기</h1>
+<p>차량 연결 전에는 합성 예시로 분석을 연습하거나<br>이전에 저장한 주행 자료를 확인할 수 있어요.</p>
+<div class="actions"><button id="sample" class="go">합성 주행 열기　→</button><button id="loadFile" title="분석 HTML 또는 구간 JSON 열기">분석 파일 열기</button></div></div>
+<svg viewBox="0 0 390 208" aria-hidden="true"><defs><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1" fill="#77c6c6" opacity=".28"/></pattern></defs>
+<rect width="390" height="208" fill="url(#dots)"/><g fill="none"><rect x="52" y="40" width="287" height="128" rx="52" stroke="#305463" stroke-width="38"/><rect x="52" y="40" width="287" height="128" rx="52" stroke="#132633" stroke-width="34"/><rect x="52" y="40" width="287" height="128" rx="52" stroke="#85a3b1" stroke-dasharray="7 7" stroke-width="2"/><path d="M179 168H104a52 52 0 0 1-52-52V92a52 52 0 0 1 52-52H226" stroke="#62e9cc" stroke-width="3"/></g><circle cx="226" cy="40" r="18" fill="#57dfc633"/><circle cx="226" cy="40" r="7" fill="#73ffdb"/><path fill="#fff" d="M174 150h6v36h-6z"/><path fill="#ffbf67" d="m338 82 9 16h-18z"/></svg>
+</div><div class="steps">
+<div class="card"><h2>센서 상태 읽기</h2><p>배터리와 센서 수신 상태를 확인하고 점검이 필요한 항목만 골라보세요.</p><button id="demoSensors">센서 예시 보기</button></div>
+<div class="card"><h2>팀원 기록 분석하기</h2><p>ROS bag 폴더가 있다면 기록 관리에서 연결한 뒤 분석을 실행하세요.</p><button id="gotoRecords">기록 관리</button></div>
+<div class="card"><h2>차량에 연결하기</h2><p>노트북에서 Connect.sh를 실행하세요. 지금은 ROS 환경이 확인되지 않았어요.</p><button id="showSetup">녹화 설정 보기</button></div></div></div>
+<div class="between card" id="lastResult" hidden><div><b id="resultTitle"></b><p id="resultHint" class="hint"></p></div><div class="actions"><button id="inspectLast">저장 결과</button><button id="openLast">분석 준비 →</button><button id="nextRun">다음 주행</button></div></div>
+<div class="stat"><div><small>녹화 상태</small><strong id="status">—</strong></div><div><small>시작 요청 후</small><strong id="elapsed">—</strong></div><div><small>기록 용량</small><strong id="size">—</strong></div><div><small>남은 저장 공간</small><strong id="free">—</strong><small id="estimate" hidden></small></div><div id="powerCard" role="button" tabindex="0" aria-label="배터리 상세 및 센서 상태"><small>배터리 · 상세 ↗</small><strong id="power">미확인</strong></div></div>
+<div class="wrap" id="fieldGrid">
+<div class="card"><div class="between"><h2>센서 미리보기</h2><button id="watch">미리보기 켜기</button><label><input id="showOverlay" type="checkbox" checked> 인지 표시</label></div>
+<div id="liveview"><div id="screen"><div id="nocam">토픽을 확인한 뒤 미리보기를 켜세요.<br>미리보기와 녹화는 별도로 작동합니다.</div><canvas id="overlay"></canvas><img id="photo" hidden alt="카메라 미리보기"></div><div><canvas id="livepoints"></canvas></div></div>
+<div class="row" id="health"></div><p class="hint">영상 최대 4 Hz · 미리보기를 꺼도 녹화는 계속됩니다.</p><div id="fieldMarks"><div class="between" style="margin-top:12px"><b>미션 시작 표시</b><small>같은 bag에 연속 녹화</small></div><div id="markbar"></div>
+<div class="between"><b>문제 시점 표시</b><small>녹화 중 M 키</small></div><div class="actions" id="quick"><button>빛 반사</button><button>차선 이탈</button><button>신호 오인식</button><button>콘 접촉</button><button>회피 실패</button><button>멈춤 현상 기록</button></div>
+<div class="row"><input id="custom" class="fill" placeholder="직접 본 현상 기록" maxlength="300"><button id="mark">메모 추가</button></div><small id="markstatus" role="status">녹화 중 현장 관찰자가 표시하세요.</small></div>
+
+</div>
+<div class="card" id="fieldSettings">
+<div id="fieldControls">
+<div id="prepHelp"><h2>주행 전 확인</h2><div id="checklist"></div></div>
+<div id="chooseTopics"><div class="between"><h2>녹화 설정</h2><button id="probe">토픽 조회</button></div>
+<div id="prepare" class="form"><label>주행 이름<input id="name" maxlength="75"></label><label>저장 형식<select id="storage"><option>sqlite3</option><option>mcap</option></select></label></div>
+<p id="selectedRoles"></p><p class="hint">선택한 데이터만 기록합니다. 토픽을 바꾸려면 미리보기를 먼저 끄세요.</p></div>
+<h2 id="recTitle"></h2>
+<div id="liveControls" hidden><div class="row"><b>주행 중 판단</b><button id="quickcopy">잠정 요약 복사</button></div>
+<div id="liveData"></div><canvas id="spark" style="width:100%;height:75px"></canvas><h2>최근 표식</h2><div id="recent"></div></div>
+<div class="row" id="pending" hidden><span id="failed"></span><button id="retry">다시 저장</button><button id="rescue">초안 파일 저장</button></div>
+<details id="setup"><summary>토픽 선택과 프리셋</summary><div id="empty" class="warn">토픽 조회 후 실제 장치와 역할을 확인하세요.</div>
+<div class="row"><select id="preset" class="fill"><option>전체 미션</option><option>차선·신호·빛 반사</option><option>콘·차량·복귀</option><option>명령·구간 시간</option></select><button id="applyPreset" disabled>추천 선택</button></div><p class="hint" id="recHint">카메라 또는 LaserScan을 선택하세요. 추천 선택 후 실제 토픽과 부하를 확인하세요.</p><div class="form" id="roles"></div><details id="moreRoles"><summary>제어 · 진단 · 기타 토픽</summary><div class="form" id="extraRoles"></div></details><details><summary>토픽 선택 저장·복원</summary><div class="actions"><button id="savePreset">현재 선택 저장</button><button id="restorePreset">저장한 선택 불러오기</button></div><span class="hint">이 컴퓨터의 주행 폴더에 저장합니다.</span></details><details><summary>추가 토픽 선택</summary><div id="extras"></div></details></details><p class="hint" id="locationHint"></p></div>
+
+</div></div>
+<details><summary>ROS 로그 미리보기 · 최근 40건</summary><div class="row"><select id="severity"><option value="20">INFO 이상</option><option value="30">WARN 이상</option><option value="40">ERROR 이상</option></select><input id="nodeFilter" placeholder="노드 또는 메시지 검색"></div><pre id="liveLog"></pre></details><details><summary>녹화 프로세스 메시지</summary><pre id="log"></pre></details>
+</section>
+<section hidden><div class="between"><h1>기록 관리</h1><div class="row"><button id="import">기존 bag 연결</button><button id="install">분석 도구 설치</button><button id="simulate">합성 bag 생성</button></div></div><p id="recordIntro" class="hint"></p>
+<div class="card" id="importbox" hidden><h2>기존 ROS 2 bag 연결</h2><p>저장 폴더 안에 영문 이름의 폴더를 만들고, 그 안에 metadata.yaml과 모든 분할 파일이 든 디렉터리를 bag이라는 이름으로 넣으세요. 원본을 복사해서 사용하는 것을 권장합니다.</p>
+<div class="row"><select id="existing"></select><button id="readbag">토픽 확인</button><select id="existingcam"></select><select id="existingscan"></select><button id="link" disabled>연결 저장</button></div><p id="importhint" class="hint"></p></div><div class="wrap"><div class="card"><div class="between"><h2>01　주행 선택</h2><label><input type="checkbox" id="favorites"> 즐겨찾기만</label></div><input id="query" style="width:100%" placeholder="날짜 · 차량 · 미션 · 증상 검색"><div id="catalog"></div><div class="actions"><button id="favorite">☆ 즐겨찾기</button><button id="checkFiles">저장 결과</button><button id="download">원본 ZIP 받기</button></div>
+<details id="runDetails"><summary>주행 조건 · 관찰 메모</summary><div class="actions"><button id="previous">직전 조건 가져오기</button></div>
+<div class="form" id="metafields"></div><button style="margin-top:12px" id="meta">주행 정보 저장</button>
+</details></div><div class="card"><h2>02　분석 실행</h2>
+<label>분석할 주행<select style="width:100%;margin:6px 0 12px" id="run"></select></label><div class="form"><label>중심 시각 (bag 기준 초)<input type="number" min="0" step=".01" id="at" placeholder="비우면 전체 요약"></label>
+</div><details><summary>메시지 정의 · 밝기 ROI</summary><div class="form"><label>표준 메시지 정의<select id="distro"><option>humble</option><option>jazzy</option><option>foxy</option><option>iron</option><option>kilted</option></select></label></div>
+<p>밝기 측정 영역 <small>왼쪽 · 위 · 오른쪽 · 아래 (0~1)</small></p><div class="row" id="roi"></div></details>
+<p class="hint">먼저 전체 요약으로 시간을 찾으세요. 중심 시각을 입력하면 앞 5초와 뒤 3초의 프레임·스캔도 추출합니다.</p>
+<div class="actions"><button id="build" class="go">분석 실행</button><span id="progress" class="tag">대기</span></div>
+<details><summary>진행 로그</summary><pre id="job"></pre></details>
+<h2 style="margin-top:18px">03　분석 결과 열기</h2><div id="results"></div></div></div></section>
+<section hidden><dialog id="libraryPanel"><div class="between"><h2>분석 기록 선택</h2><button id="cancel">닫기</button></div><div class="row"><label>주행 A</label><select id="sel" class="fill" aria-label="주행 A"></select><label>주행 B</label><select id="second" class="fill" aria-label="주행 B"></select><button class="go" id="loadA">주행 A 열기</button> <button id="pairup">비교 열기</button><a id="pop" target="_blank" rel="noopener" href="viewer.html">현재 기록 새 창에서 열기</a></div></dialog>
+<iframe title="주행 검토" id="review"></iframe></section>
+<section hidden><h1>사용법</h1><p class="hint">차량에 연결하려면 노트북에서 Connect.sh를 실행하세요. Start.sh는 현재 컴퓨터에서 앱을 엽니다.</p>
+<div class="guide">
+<div class="card"><h2>01　차량 연결과 녹화</h2><p>현장 녹화에서 ‘본선 연결’을 누르세요. 자동 연결됐다면 센서·토픽 확인에서 카메라와 LiDAR의 수신 상태를 먼저 보세요.</p><p>처음에는 차량을 세운 채 15초간 시험 녹화하세요. 상단 ‘녹화 시작’을 누른 뒤 파일 증가와 수신 상태를 함께 확인하세요.</p><button onclick="tab(0)">현장 녹화 열기</button></div>
+<div class="card"><h2>02　주행 중 문제 표시</h2><p>현장 녹화의 미션 버튼으로 구간을 표시하세요. 이상한 순간은 상단 ‘문제 표시’나 현장·디버깅 화면의 M 키로 남기세요.</p><p>디버깅에서 ‘화면 멈춤’으로 판단값을 읽고 ‘상태 복사’로 공유하세요. 화면을 멈춰도 녹화는 계속됩니다.</p><button onclick="tab(4)">실시간 디버깅 열기</button></div>
+<div class="card"><h2>03　종료와 원본 보관</h2><p>‘녹화 종료 → 종료하고 저장’을 누르면 이번 기록을 마무리합니다. 차량은 별도로 멈춰야 합니다.</p><p>‘저장 결과’에서 토픽별 건수를 확인하고 ‘원본 ZIP 받기’로 백업하세요. 다운로드를 확인한 뒤 다음 주행을 시작하세요.</p><button onclick="tab(1)">기록 관리 열기</button></div>
+<div class="card"><h2>04　원인 찾기와 공유</h2><p>기록 관리에서 분석 도구를 한 번 설치하고 주행을 선택하세요. 전체 분석 후 문제 시각을 초 단위로 입력해 다시 분석하면 앞 5초와 뒤 3초를 추출합니다.</p><p>미션 검토에서 이벤트를 고르고 ‘근거 요약 복사’를 누르세요. 추가 자료는 ‘구간 저장’으로 내보내세요. 이 화면의 M은 검토 메모입니다.</p><button onclick="tab(2)">미션 검토·비교 열기</button></div>
+</div><details><summary>연결이 끊기거나 종료 처리가 늦을 때</summary><p>녹화는 Jetson에서 계속될 수 있습니다. Connect.sh로 다시 연결하고 기존 녹화 상태를 확인하세요. 메타데이터가 없으면 현장 녹화 아래의 프로세스 메시지와 저장 폴더를 확인하고 원본을 보존하세요.</p></details></section>
+<section hidden><iframe id="debugPane" title="실시간 디버깅"></iframe></section></main>
+<script>
+window.portableStudio=null;
+const offlineFile=!!window.portableStudio;
+const $=id=>document.getElementById(id), tabs=[...document.querySelectorAll('nav button')].sort((a,b)=>a.dataset.view-b.dataset.view),sects=[...document.querySelectorAll('main>section')];
+let state={},profile=null,key='',busy=false,connecting=false,clockEstimate={},autoTried=false;
+window.debugMark=()=>{if(state.active&&!sects[4].hidden)return mark('확인 필요');return false};
+window.debugFrame=(s,paused)=>{
+ if(sects[4].hidden)return;
+ if(!paused){
+  live=s.latest||{};renderChannels(s);
+  $('photo').hidden=!live.camera?.img||s.now-live.camera.seen>1
+ }
+ return state.active
+};
+$('connectFinals').onclick=async()=>{
+ if(connecting||state.active||state.watch)return;
+ connecting=true;$('connectFinals').disabled=true;
+ try{
+  const obj=await api('probe',{finals:true});
+  populateRoles(obj);
+  const r=profile.roles;
+  if(!r.camera&&!r.scan&&!r.finals_status&&!r.cmd_requested)throw Error('본선 토픽 미발견 · Jetson의 노드 실행 상태와 ROS_DOMAIN_ID를 확인하세요.');
+  await api('watch',config());
+  tell('본선 미리보기 시작 · 라이다 정면 180° 적용 · 녹화는 별도입니다.');
+ }finally{connecting=false;refresh()}
+};
+function tell(s,bad=false){$('msg').textContent=s;$('msg').hidden=!s;$('msg').className=bad?'err':''}
+async function api(action,data={}){
+ if(offlineFile){
+  if(action==='status')return {active:false,watch:false,busy:false,ros:null,free:null,elapsed:0,bytes:0,status:'오프라인',root:'HTML 검토 전용',runs:[],reviews:[],info:{},latest:{},now:Date.now()/1000};
+  throw Error('이 기능은 Start.sh 또는 Connect.sh로 전체 앱을 열어 사용하세요.')
+ }
+ const started=Date.now();let res=await fetch('api',{signal:AbortSignal.timeout(action==='mark'?4000:action==='preview'?1600:action==='status'?5500:60000),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data})});
+ let o=await res.json();const ended=Date.now();
+ if((action==='preview'||(action==='status'&&!sects[4].hidden))&&Number.isFinite(o.now)&&ended-started<500)clockEstimate={clock_offset_ms:o.now*1000-(started+ended)/2,clock_rtt_ms:ended-started};
+ if(action==='status'&&ended-started<500&&Number.isFinite(o.now)&&!o.watch)clockEstimate={clock_offset_ms:o.now*1000-(started+ended)/2,clock_rtt_ms:ended-started};
+ if(o.error)throw Error(o.error);return o
+}
+window.onunhandledrejection=e=>tell(e.reason.message,true);
+function tab(n){window.scrollTo(0,0);document.body.classList.toggle('reviewMode',n===2||n===4);tell('');document.querySelector('main').classList.toggle('reviewing',n===2||n===4);sects.forEach((s,i)=>s.hidden=i!==n);tabs.forEach((s,i)=>s.classList.toggle('active',i===n));if(n!==2)$('review').contentWindow?.pause?.();
+ if(offlineFile){
+  const debug=$('debugPane');
+  if(n===4&&!debug.hasAttribute('srcdoc'))debug.srcdoc=portableStudio.debug;
+  if(n!==4)debug.removeAttribute('srcdoc')
+ }else if(n===4){if(!$('debugPane').hasAttribute('src'))$('debugPane').src='debug.html'}else if($('debugPane').hasAttribute('src'))$('debugPane').removeAttribute('src');
+ if(n===2){if(!$('review').src&&!$('review').hasAttribute('srcdoc'))show();else $('review').contentWindow.dispatchEvent(new Event('resize'))}}
+
+tabs.forEach((b,i)=>b.onclick=()=>tab(i));
+function nameRun(){
+ const d=new Date(),pad=v=>String(v).padStart(2,'0');
+ return 'run_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())
+}
+$('name').value=nameRun();
+const labels={finals_status:'본선 주행 상태',camera:'전방 카메라',battery:'배터리',camera_info:'카메라 보정',scan:'라이다',rosout:'ROS 로그',trace:'판단 기록',event:'이벤트',cmd_requested:'요청 명령',cmd_sent:'전송 명령',feedback:'차량 피드백',camera_status:'노출 / 게인',odom:'주행 거리',imu:'IMU',tf:'TF',tf_static:'고정 TF',diagnostics:'진단',start_signal:'출발 신호'};
+function fill(el,items){let val=el.value;el.replaceChildren();for(let [v,n] of items)el.add(new Option(n,v));if(items.some(x=>x[0]===val))el.value=val}
+$('probe').onclick=async()=>{tell('ROS 토픽을 확인하고 있습니다.');let obj=await api('probe');populateRoles(obj);tell('추천된 장치와 토픽을 확인하세요.');refresh()};
+function populateRoles(obj){
+ profile=obj.profile;$('empty').hidden=true;$('roles').replaceChildren();$('extraRoles').replaceChildren();$('extras').replaceChildren();
+for(let [k,name] of Object.entries(labels)){
+ let l=document.createElement('label'),s=document.createElement('select');s.id='r_'+k;
+ let types={finals_status:['std_msgs/msg/String'],battery:['sensor_msgs/msg/BatteryState'],imu:['sensor_msgs/msg/Imu'],camera_info:['sensor_msgs/msg/CameraInfo'],odom:['nav_msgs/msg/Odometry'],camera:['sensor_msgs/msg/Image','sensor_msgs/msg/CompressedImage'],scan:['sensor_msgs/msg/LaserScan'],trace:['std_msgs/msg/String'],event:['std_msgs/msg/String'],rosout:['rcl_interfaces/msg/Log']};
+ let arr=Object.entries(obj.topics).filter(([n,type])=>!types[k]||types[k].includes(type));
+ fill(s,[['','선택 안 함'],...arr.map(([n,type])=>[n,n+'  ·  '+type.split('/').pop()])]);s.value=profile.roles[k]||'';l.append(name,s);$(['camera','scan','imu','battery','trace','feedback'].includes(k)?'roles':'extraRoles').append(l)}
+for(let n of Object.keys(obj.topics)){let l=document.createElement('label'),el=document.createElement('input');el.type='checkbox';el.value=n;l.append(el,document.createTextNode(n));$('extras').append(l)}
+$('recHint').textContent=profile.vehicle==='hanyang_finals'?'본선 · 스캔 정면 180° · /motor는 발행 명령입니다.':'감시할 토픽과 역할을 선택하세요.';
+ for(let el of $('extras').querySelectorAll('input'))el.checked=profile.extra?.includes(el.value);
+ $('storage').value=profile.storage||'sqlite3';
+}
+$('applyPreset').onclick=()=>{
+ if(!profile)return;
+ let types=['','scan','camera_status imu','scan camera_info odom imu tf tf_static'].at($('preset').selectedIndex).split(' ');
+ for(let k of Object.keys(labels)){let el=$('r_'+k);el.value=types.includes(k)?'':el.value||profile.roles[k]||''}
+ $('recHint').textContent='선택된 항목만 녹화합니다. 추가 토픽은 그대로 유지됩니다. '+(!$('r_scan').value&&[0,2].includes($('preset').selectedIndex)?'라이다를 직접 확인하세요.':'')+(!$('r_trace').value&&!$('r_finals_status').value?' 판단 로그가 없으면 미션 버튼으로 구간을 표시하세요.':'');refresh()
+};
+$('savePreset').onclick=async()=>{
+ if(!profile||state.active||state.watch)return tell('토픽 조회 후 녹화와 미리보기를 끈 상태에서 저장하세요.');
+ const {roles,storage,extra}=config();await api('preset',{preset:{roles,storage,extra}});tell('토픽 선택을 저장했습니다.')
+};
+$('restorePreset').onclick=async()=>{
+ if(!profile||state.active||state.watch)return tell('토픽 조회 후 녹화와 미리보기를 끈 상태에서 불러오세요.');
+ const item=await api('preset');if(!item.roles)return tell('저장된 선택이 없습니다.');
+ const missing=[];
+ for(let k in labels){let el=$('r_'+k);el.value=item.roles[k]||'';if(item.roles[k]&&!el.value)missing.push(item.roles[k])}
+ $('storage').value=item.storage;
+ for(let el of $('extras').querySelectorAll('input'))el.checked=item.extra.includes(el.value);
+ tell('현재 토픽과 다시 대조하세요.'+(missing.length?' 누락 '+missing.join(', '):''));refresh()
+};
+function config(){return {finals:profile?.vehicle==='hanyang_finals',roles:Object.fromEntries(Object.keys(labels).map(k=>[k,$('r_'+k)?.value])),storage:$('storage').value,extra:[...document.querySelectorAll('#extras input:checked')].map(x=>x.value),name:$('name').value}}
+$('watch').onclick=async()=>{await api(state.watch?'watchoff':'watch',config());refresh()};
+new ResizeObserver(([entry])=>document.body.style.setProperty('--top',Math.ceil(entry.target.getBoundingClientRect().height)+'px')).observe(document.querySelector('header'));
+let disconnected=false,changing=false,stoppingRun='',markTimer,acknowledged='',lastFinished='',checkedRun='';
+const duration=seconds=>[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(x=>String(x).padStart(2,'0')).join(':');
+const volume=n=>n<1024?n+' B':n<2**20?(n/1024).toFixed(1)+' KiB':n>=2**30?(n/2**30).toFixed(2)+' GiB':(n/2**20).toFixed(1)+' MiB';
+function alarm(message){
+ $('alarm').hidden=!message;
+ if($('alarm').textContent!==message)$('alarm').textContent=message
+}
+function lostConnection(){
+ disconnected=true;
+ $('recBadge').textContent='상태 미확인';
+ $('clockRec').textContent='';
+ $('record').disabled=$('stop').disabled=$('endRec').disabled=$('problem').disabled=true;
+ alarm('앱 응답 없음 · 녹화가 계속될 수 있어요. Jetson은 Connect.sh로 다시 연결하세요.')
+}
+function renderRecorder(s){
+ if(disconnected){tell('앱에 다시 연결했습니다. 주행 이름과 상태를 확인하세요.');disconnected=false}
+ const c=config(),topics=new Set([...Object.values(c.roles).filter(Boolean),...c.extra]);
+ const ready=!!(c.roles.camera||c.roles.scan),done=s.finished;
+ const alerts=s.stopping?[]:[...(s.health?.alerts||[])];
+ if(!s.active&&s.free!=null&&s.free<5&&!document.body.classList.contains('offline'))alerts.push('여유 공간 5 GiB 미만 · 녹화 불가');
+ if(s.active&&!s.watch&&s.previewerr)alerts.push('미리보기 중단 · 센서 상태 미확인');
+ if(s.transferring)alerts.push('ZIP 전송 중 · 다운로드 완료 또는 취소 후 녹화 가능');
+ if(waiting.some(m=>m.status?.startsWith('저장 실패')))alerts.push('미저장 표식 · 현장 녹화에서 다시 저장하세요');
+ if(done&&done.level!=='ok'&&acknowledged!==s.name)alerts.push('저장 점검 필요 · 현장 녹화에서 결과 확인');
+ alarm(alerts.join('　 /　 '));
+ const badge=!s.ros&&!s.active?'오프라인':s.active?(s.stopping?'저장 중':!s.bytes?'시작 중':alerts.length?'기록 점검':s.health?.growing?'● REC':'파일 확인 중'):s.busy?'분석 작업 중':s.watch?'미리보기':ready?'녹화 대기':'연결 대기';
+ if($('recBadge').textContent!==badge)$('recBadge').textContent=badge;
+ $('record').hidden=false;
+ $('record').disabled=changing||!ready||s.active||s.busy||s.transferring||s.free<5||!s.ros;
+ $('record').title=!s.ros?'차량 녹화는 Connect.sh로 연결한 앱에서 시작하세요.':!ready?'현장 녹화에서 본선 연결 또는 토픽 조회를 먼저 하세요.':'선택한 토픽을 새 주행에 기록합니다.';
+ $('clockRec').textContent=s.active?duration(s.elapsed)+' · '+volume(s.bytes):'';
+ $('problem').hidden=!s.active||s.stopping;
+ $('problem').disabled=changing||s.stopping;
+ $('stop').disabled=changing||s.stopping||!s.active;
+ $('stop').textContent=s.stopping?'저장 중…':'■ 녹화 종료';
+ $('endRec').disabled=changing||s.stopping||s.name!==stoppingRun;
+ if($('stopDialog').open&&(!s.active||s.name!==stoppingRun||s.stopping))$('stopDialog').close();
+ $('bye').disabled=s.active||s.busy||s.transferring;
+ $('elapsed').textContent=duration(s.elapsed);
+ $('size').textContent=volume(s.bytes);
+ $('estimate').hidden=!s.active||s.health?.seconds==null;
+ if(!$('estimate').hidden)$('estimate').textContent='남은 시간 약 '+(s.health.seconds<60?'1분 미만':Math.floor(s.health.seconds/60)+'분');
+ $('nextStep').textContent=s.stopping?'기록 파일을 마무리하고 있어요. 종료 결과를 기다려 주세요.':s.active?'이상한 순간은 M 키로 표시하세요. 녹화 종료는 차량을 멈추지 않습니다.':!ready?'본선 연결을 누르거나 토픽 조회 후 카메라 또는 LiDAR를 선택하세요.':s.watch?'수신 상태를 확인하고 오른쪽 위에서 녹화를 시작하세요.':'미리보기를 켜서 수신을 확인하세요. 녹화는 별도로 시작합니다.';
+ $('selectedRoles').textContent=topics.size?'선택 '+topics.size+'개　'+[...topics].join('  ·  '):'선택한 토픽 없음';
+ $('locationHint').textContent=(s.jetson?'Jetson':'앱 실행 기기')+'에 저장　'+s.root;
+ $('recordIntro').textContent=s.analysis?'주행을 선택하고 분석을 실행하세요. 주행 조건과 메모는 선택 사항입니다.':'처음엔 ‘분석 도구 설치’를 눌러 주세요. 인터넷이 필요합니다.';
+ $('download').disabled=$('checkFiles').disabled=$('zipRun').disabled=s.active||s.transferring||!s.runs.length;
+ $('runDetails').hidden=!s.runs.length;
+ $('lastResult').hidden=!done||acknowledged===s.name;
+ if(done){
+  if(lastFinished!==s.name){
+   lastFinished=s.name;
+   if($('name').value===s.name)$('name').value=nameRun();
+   if($('msg').textContent.startsWith('녹화 종료 처리 중'))tell('')
+  }
+  $('resultTitle').textContent=(done.level==='ok'?'파일·건수 확인':'저장 점검 필요')+'　'+s.name;
+  $('lastResult').classList.toggle('needsCheck',done.level!=='ok');
+  $('resultHint').textContent=[volume(done.size),done.duration!=null?done.duration+'초':'시간 미확인',...done.issues].join(' · ');
+  $('openLast').disabled=!s.runs.includes(s.name);
+  $('nextRun').textContent=done.level==='ok'?'다음 주행':'확인 후 닫기'
+ }
+}
+$('menu').onclick=()=>$('tools').showModal();
+$('folder').addEventListener('click',()=>$('tools').close());
+$('record').onclick=async()=>{
+ if(changing||disconnected||state.active)return;
+ if(!/^[A-Za-z0-9_-]{1,75}$/.test($('name').value)){
+  tab(0);$('name').focus();return tell('주행 이름에는 영문, 숫자, 밑줄, 하이픈을 사용하세요.',true)
+ }
+ changing=true;$('record').disabled=true;
+ try{
+  const o=await api('record',config());
+  state=o;recent=[];historyPoints=[];receipt();acknowledged='';
+  for(let b of $('markbar').children)b.classList.remove('chosen');
+  $('markstatus').textContent='녹화 중 M 키로 문제 시점을 표시하세요.';
+  $('setup').open=false;tell('');renderRecorder(o)
+ }finally{changing=false;refresh()}
+};
+$('stop').onclick=()=>{
+ if(!state.active||state.stopping||disconnected||changing)return;
+ stoppingRun=state.name;
+ $('stopInfo').textContent=stoppingRun+' · 요청 후 '+duration(state.elapsed)+' · '+volume(state.bytes);
+ $('endRec').disabled=false;$('stopDialog').showModal()
+};
+$('continueRec').onclick=()=>$('stopDialog').close();
+$('endRec').onclick=async()=>{
+ if(disconnected||changing||stoppingRun!==state.name)return;
+ changing=true;$('endRec').disabled=true;
+ try{
+  await api('stop',{run:stoppingRun});$('name').value=nameRun();$('stopDialog').close();
+  tab(0);tell('녹화 종료 처리 중입니다. 저장 결과가 나올 때까지 기다려 주세요.')
+ }catch(e){$('stopDialog').close();tell(e.message,true)}
+ finally{changing=false;refresh()}
+};
+$('nextRun').onclick=()=>{acknowledged=state.name;$('lastResult').hidden=true;tell('');refresh()};
+function manageRun(run){
+ if(!state.runs.includes(run))return;
+ $('query').value='';$('favorites').checked=false;
+ $('run').value=run;$('run').onchange();$('at').value='';tab(1)
+}
+$('openLast').onclick=()=>manageRun(state.name);
+$('goRun').onclick=()=>{$('inspection').close();manageRun(checkedRun)};
+async function inspectRun(name){
+ const r=name===state.name&&state.finished?state.finished:await api('check',{run:name});
+ checkedRun=name;
+ $('checkTitle').textContent=name+' · 원본 '+r.files+'개 · '+volume(r.size)+(r.duration==null?'':' · '+r.duration+'초');
+ $('report').replaceChildren();
+ const result=document.createElement('p');
+ result.className=r.level==='ok'?'tag':'warn';
+ result.textContent=r.issues.join(' / ')||'분할 파일 목록과 토픽별 기록 건수를 확인했습니다.';
+ $('report').append(result);
+ for(const [topic,count] of Object.entries(r.counts)){
+  const row=document.createElement('div'),b=document.createElement('b');
+  row.className='between';b.textContent=count.toLocaleString()+'건';
+  row.append(document.createTextNode(topic),b);$('report').append(row)
+ }
+ $('goRun').disabled=$('zipRun').disabled=!state.runs.includes(name)||state.active||state.transferring;
+ $('inspection').showModal()
+}
+$('inspectLast').onclick=()=>inspectRun(state.name);
+$('checkFiles').onclick=()=>inspectRun($('run').value);
+async function backup(run){
+ if(!run||state.active||state.transferring)return;
+ const r=await api('check',{run});
+ if(!confirm(run+' · '+volume(r.size)+' + 부속 파일\n'+(r.issues.length?r.issues.join(' / ')+'\n':'')+'원본 bag과 표식·설정을 이 브라우저로 받습니다. 분석 결과는 제외됩니다. 전송 중 새 녹화는 대기합니다. 계속할까요?'))return;
+ $('inspection').close();
+ const a=document.createElement('a');a.href='backup/'+encodeURIComponent(run);a.download=run+'.zip';a.click();
+ tell('다운로드 목록에서 완료 여부를 확인하고 압축을 풀어 원본과 대조하세요.')
+}
+$('download').onclick=()=>backup($('run').value);
+$('zipRun').onclick=()=>backup(checkedRun);
+window.addEventListener('beforeunload',e=>{if(state.active||waiting.length){e.preventDefault();e.returnValue=true}});
+function cache(k,f){try{return JSON.parse(localStorage.getItem('hy2.'+k))??f}catch{return f}}
+function stash(k,v){try{localStorage.setItem('hy2.'+k,JSON.stringify(v));return true}catch{return false}}
+document.body.classList.toggle('dark',!cache('prefs',{}).light);
+$('theme').onclick=()=>{
+ let light=!document.body.classList.toggle('dark');
+ stash('prefs',{...cache('prefs',{}),light});
+ $('review').contentWindow?.setLight?.(light)
+};
+let waiting=cache('pending',[]),recent=[],live={},historyPoints=[],previewBusy=false,lastId='';
+$('custom').value=cache('draft','');$('custom').oninput=()=>stash('draft',$('custom').value);
+function receipt(){
+ $('pending').hidden=!waiting.length;$('failed').textContent='미저장 '+waiting.length+'건 · 첫 시각 보존';
+ stash('pending',waiting);
+ $('recent').replaceChildren();
+ for(let r of recent.slice(0,8)){let el=document.createElement('div');el.textContent=new Date(r.click_ms).toLocaleTimeString('ko-KR')+' · '+r.text+' · '+r.status;$('recent').append(el)}
+}
+receipt();
+const inflight=new Set();
+async function submit(item){
+ if(inflight.has(item.id))return false;
+ inflight.add(item.id);
+ const status=s=>{item.status=s;if(item.id===lastId){$('markstatus').textContent=item.text+' · '+s;$('problem').textContent=s.startsWith('저장됨')?'표시 완료 ✓':s.startsWith('저장 실패')?'저장 실패':'표시 중…';clearTimeout(markTimer);markTimer=setTimeout(()=>$('problem').textContent='문제 표시',1700)}receipt()};
+ status('접수 중');
+ try{
+  const result=await api('mark',item);
+  if(result.id!==item.id)throw Error('접수 번호 불일치');
+  waiting=waiting.filter(x=>x.id!==item.id);status('저장됨 · PC 시각 근사');return true
+ }catch(e){status('저장 실패 · '+e.message);return false}finally{inflight.delete(item.id)}
+}
+function mark(text,mission=null){
+ if(!text.trim()||!state.active||state.stopping||disconnected)return false;
+ const click_ms=Date.now();
+ const elsewhere=sects[0].hidden;
+ const samples=elsewhere?state.snapshot||{}:live;
+ const frame=samples.camera;
+ const fresh=x=>x&&state.now-x.seen<=2&&!x.error?x:null;
+ const sensors=elsewhere?Object.fromEntries(Object.entries(samples).map(([k,x])=>[k,{
+  status:fresh(x)?'최근 수신':'점검',hz:x.hz??null,age_s:Math.max(0,+(state.now-x.seen).toFixed(2))
+ }])):Object.fromEntries(Object.entries(channelState).filter(([k,r])=>r.topic).map(([k,r])=>[k,{status:r.label,hz:r.x?.hz??null,age_s:Number.isFinite(r.elapsed)?+r.elapsed.toFixed(2):null}]));
+ const item={...clockEstimate,run:state.name,id:crypto.randomUUID(),click_ms,elapsed:state.elapsed,frame_ns:elsewhere||$('photo').hidden?null:frame?.header_ns,frame_seen:elsewhere?null:frame?.seen,text,mission,trace:fresh(samples.trace)??fresh(samples.finals_status)??null,power:elsewhere?fresh(samples.battery)?.power:lastBattery,sensors};
+ lastId=item.id;waiting.push(item);recent.unshift(item);
+ if($('custom').value===text){$('custom').value='';stash('draft','')}
+ return submit(item)
+}
+$('problem').onclick=()=>mark('확인 필요');
+$('retry').onclick=async()=>{for(let item of [...waiting])await submit(item)};
+$('rescue').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(waiting,null,2)]));a.download='HY_pending.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('quickcopy').onclick=async()=>{
+ const r=recent.find(x=>x.run===state.name);if(!r)return tell('문제 시점을 먼저 표시하세요.');
+ const value='[잠정 · 원본 검증 전] '+r.run+' · 사건 '+r.id+' · '+r.text+'\n클릭 '+new Date(r.click_ms).toISOString()+' · 요청 후 약 '+r.elapsed+'초 · 표시 영상 '+(r.frame_ns||'미확인')+'\n배터리 '+powerText(r.power)+' · 센서 '+JSON.stringify(r.sensors)+'\n판단 미리보기 '+JSON.stringify(r.trace)+'\n종료 후 기록의 시각과 대조하고 원인과 확인할 근거를 구분해 주세요.';
+ try{await navigator.clipboard.writeText(value);tell('잠정 요약을 복사했습니다.')}catch{tell(value)}
+};
+function overlay(){
+ const canvas=$('overlay'),photo=$('photo'),tr=live.trace;
+ let w=canvas.width=canvas.clientWidth,h=canvas.height=canvas.clientHeight;
+ if(!$('showOverlay').checked||!photo.naturalWidth||photo.hidden||!tr||!(Number(tr.source_ns)>0)||String(tr.source_ns)!==live.camera?.header_ns)return;
+ const scale=Math.min(w/photo.naturalWidth,h/photo.naturalHeight),W=scale*photo.naturalWidth,H=scale*photo.naturalHeight,c=canvas.getContext('2d');
+ c.translate((w-W)/2,(h-H)/2);c.strokeStyle='#56e4c1';c.lineWidth=2;
+ if(Array.isArray(tr.boxes))for(let b of tr.boxes)if(b)c.strokeRect(b.x*W,b.y*H,b.w*W,b.h*H);
+ if(Array.isArray(tr.lanes))for(let line of tr.lanes)if(Array.isArray(line)){c.beginPath();for(let p of line)if(p)c.lineTo(p[0]*W,p[1]*H);c.stroke()}
+ if(Number.isFinite(tr.target_x)){c.beginPath();c.arc(tr.target_x*W,tr.target_y*H,4,0,7);c.stroke()}
+}
+$('showOverlay').onchange=overlay;$('photo').onload=overlay;
+let channelState={},lastBattery=null;
+const fieldNames={finals_status:'본선 상태',cmd_requested:'모터 명령',camera:'카메라',scan:'LiDAR',imu:'IMU',battery:'배터리',trace:'판단',feedback:'차량 피드백'};
+function powerText(b){
+ if(!b)return '미확인';
+ if(b.present===false)return '장착 안 됨 보고';
+ return [b.percent!=null?b.percent+'%':null,b.voltage_v!=null?b.voltage_v+' V':null].filter(Boolean).join(' · ')||'잔량 미확인'
+}
+function renderChannels(s){
+ const graph=live._graph,channels=graph?.channels||{},age=x=>x?Math.max(0,s.now-x.seen):Infinity;
+ const watched=s.watch||false,review=watched&&age(graph)>3,results={};
+ const mapped=config().roles;
+ for(let name of config().extra)if(!Object.values(mapped).includes(name))mapped['extra:'+name]=name;
+ const keys=[...new Set([...Object.keys(fieldNames),...Object.keys(mapped),...Object.keys(channels)])];
+ let received=0,check=0,total=0;
+ for(let k of keys){
+  const info=channels[k],topic=info?.topic||mapped[k],x=live[k],elapsed=age(x),event=['start_signal','event','rosout','tf_static'].includes(k);
+  let label='미설정',tone='off';
+  if(topic){
+   total++;
+   if(!watched)label='토픽 발견 · 감시 꺼짐';
+   else if(!graph)label='조회 중';
+   else if(review){label='상태 갱신 지연';tone='warn'}
+   else if(info?.error){label='구독 불가';tone='warn'}
+   else if(!info){label='감시 제외'}
+   else if(x?.error){label='수신 · 해석 오류';tone='warn'}
+   else if(info.publishers===0){label='발행자 없음';tone='warn'}
+   else if(k==='diagnostics'&&elapsed<=2&&x?.diagnoses?.some(row=>row.level>0)){label='진단 경고';tone='warn'}
+   else if(k==='battery'&&elapsed<=5&&(x?.power?.present===false||x?.power?.health>1)){label='배터리 경고';tone='warn'}
+   else if(event){label=x?'수신 이력':'이벤트 대기';tone=x?'ok':'off'}
+   else if(k==='cmd_requested'&&live.finals_status?.preview&&!x){label='발행 꺼짐';tone='off'}
+   else if(!x){label='미수신';tone='warn'}
+   else if(elapsed>(k==='battery'?5:2)){label='지연';tone='warn'}
+   else{label='수신 중';tone='ok'}
+   if(tone==='ok')received++;if(tone==='warn')check++
+  }
+  results[k]={name:labels[k]||topic,topic,label,tone,info,x,elapsed}
+ }
+ channelState=results;
+ $('sensorCount').textContent=watched?'센서·토픽 '+received+'/'+total+' · 점검 '+check:'센서·토픽 확인';
+ $('sensorCount').classList.toggle('attention',check>0);
+ $('health').replaceChildren();
+ for(let k of Object.keys(fieldNames)){
+  if(!results[k].topic&&!['camera','scan'].includes(k))continue;
+  const r=results[k],el=document.createElement('span');el.className='tag '+r.tone;
+  el.textContent=fieldNames[k]+' · '+r.label.split(' · ')[0]+(r.tone==='ok'&&r.x?.hz!=null?' '+r.x.hz+' Hz':'');
+  el.title=[r.topic||'토픽 미선택',r.x?.error,r.info?.error].filter(Boolean).join(' · ');$('health').append(el)
+ }
+ const v=results.trace.tone==='ok'?live.trace:null;
+ lastBattery=(results.battery.tone==='ok'||results.battery.label==='배터리 경고')?live.battery?.power:null;
+ const fallback=v?.battery_pct!=null&&Number.isFinite(+v.battery_pct)&&+v.battery_pct>=0&&+v.battery_pct<=100?v.battery_pct+'%':v?.battery;
+ $('power').textContent=lastBattery?powerText(lastBattery):fallback!=null?String(fallback)+' · 판단 로그':'미확인';
+ $('power').title=lastBattery?'배터리 토픽 수신값':fallback!=null?'판단 로그가 보고한 값':'전용 토픽이나 판단 로그가 필요합니다.';
+ $('power').classList.toggle('attention',!!lastBattery&&(lastBattery.present===false||lastBattery.health>1));
+ if($('sensorDialog').open&&!demoMode)showChannels();
+ const selected=Object.values(results).filter(r=>r.topic),warned=selected.filter(r=>r.tone==='warn');
+ const checks=[['녹화 대상',mapped.camera||mapped.scan?selected.length+'개 토픽 선택':'카메라 또는 LiDAR 선택 필요'],
+  ['수신 상태',!watched?'미리보기 꺼짐':warned.length?warned.map(r=>r.name+' '+r.label).join(' · '):received+'개 수신 확인'],
+  ['저장 공간',state.free==null?'미확인':state.free<5?'여유 공간 5 GiB 미만':state.free+' GiB 사용 가능']];
+ $('checklist').replaceChildren(...checks.map(([name,label])=>{const row=document.createElement('div');row.className='between';const b=document.createElement('b');b.textContent=name;row.append(b,document.createTextNode(label));return row}))
+}
+let demoMode=false;
+$('demoSensors').onclick=()=>{demoMode=true;$('issuesOnly').checked=false;showChannels();$('sensorDialog').showModal()};
+$('issuesOnly').onchange=()=>showChannels();
+$('sensorDialog').onclose=()=>{demoMode=false;$('issuesOnly').checked=false};
+$('gotoRecords').onclick=()=>tab(1);
+$('showSetup').onclick=()=>{const on=document.body.classList.toggle('seeSetup');$('showSetup').textContent=on?'녹화 설정 접기':'녹화 설정 보기'};
+function showChannels(){
+ $('sensorTitle').textContent=demoMode?'합성 예시 · 센서 수신과 배터리':'센서·토픽 상태';
+ const examples=[
+ ['camera','수신 중','ok',30,.1],['scan','미수신','warn',null,null],['imu','지연','warn',50,3],
+ ['battery','수신 중','ok',1,1],['trace','수신 중','ok',29,.1],['feedback','발행자 없음','warn',null,null],
+ ['diagnostics','수신 중','ok',2,.3],['odom','미설정','off',null,null]
+ ].map(([key,label,tone,hz,elapsed])=>({name:labels[key],label,tone,elapsed,x:{hz},topic:key==='odom'?null:'/sample/'+key,info:{publishers:key==='odom'?null:key==='feedback'?0:1}}));
+ const b=demoMode?{percent:72,voltage_v:11.7,current_a:-.8,temperature_c:29,present:true,status:2,health:1}:lastBattery,display=(x,unit)=>x==null?'—':x+' '+unit;
+ $('powerDetail').textContent=b?['배터리 '+powerText(b),display(b.current_a,'A'),display(b.temperature_c,'°C'),['상태 미확인','충전 중','방전 중','충전 정지','완충'][b.status]||'상태 미확인',['건강 상태 미확인','정상 보고','과열 보고','수명 종료 보고','과전압 보고','오류 보고','저온 보고','감시 타이머 만료','안전 타이머 만료'][b.health]||'상태 미확인'].join('　·　'):'배터리 전용 데이터 미확인 · '+$('power').textContent;
+ $('channelRows').replaceChildren();
+ const rows=demoMode?examples:Object.values(channelState);
+ rows.sort((a,b)=>(a.tone==='warn'?0:a.topic?1:2)-(b.tone==='warn'?0:b.topic?1:2));
+ for(let r of rows){
+  if($('issuesOnly').checked&&r.tone!=='warn')continue;
+  const tr=document.createElement('tr');const reason=r.info?.error||r.x?.error;
+  for(let val of [r.name,r.topic||'—',r.info?.publishers??'—',r.label,r.x?.hz??'—',Number.isFinite(r.elapsed)?r.elapsed.toFixed(1)+'초 전':'—']){
+   const td=document.createElement('td');td.textContent=val;tr.append(td)
+  }
+  tr.children[3].className='status '+r.tone;
+  if(reason){const el=document.createElement('small');el.textContent=reason;tr.children[3].append(document.createElement('br'),el)}
+  $('channelRows').append(tr)
+ }
+ if(!$('channelRows').children.length){let td=$('channelRows').insertRow().insertCell();td.colSpan=6;td.textContent='표시할 점검 항목이 없습니다.'}
+ if(demoMode){$('diagnoses').textContent='합성 경고 · IMU 수신 간격 증가';return}
+ const diag=channelState.diagnostics;
+ $('diagnoses').textContent=(diag?.tone==='ok'||diag?.label==='진단 경고')&&diag.x?.diagnoses?.length?diag.x.diagnoses.map(x=>(['정상','경고','오류','오래됨'][x.level]||'미확인')+' · '+x.name+' · '+x.message).join('\n'):'기기 자체 진단 미수신'
+}
+$('sensorCount').onclick=$('powerCard').onclick=()=>{showChannels();$('sensorDialog').showModal()};
+$('dismissSensors').onclick=()=>$('sensorDialog').close();
+$('powerCard').onkeydown=e=>{if(['Enter','Space'].includes(e.code)){e.preventDefault();$('powerCard').click()}};
+function renderLive(s){
+ live=s.latest||{};
+ $('liveLog').textContent=live.rosout?.logs?.filter(([level,node,msg])=>level>=+$('severity').value&&(node+' '+msg).toLowerCase().includes($('nodeFilter').value.toLowerCase())).map(([level,node,msg])=>[level>=50?'FATAL':level>=40?'ERROR':level>=30?'WARN':'INFO',node,msg].join(' · ')).join('\n')||'표시할 로그 없음';
+ const fresh=x=>s.watch&&x&&s.now-x.seen<2;
+ renderScan(fresh(live.scan)?live.scan:null);
+ renderChannels(s);
+ let f=live.camera;$('photo').hidden=!(f?.img&&fresh(f));$('nocam').hidden=!$('photo').hidden;
+ if(!$('photo').hidden){if($('photo').src!==f.img)$('photo').src=f.img}
+ else $('nocam').textContent=s.watch?(f?.error||'수신 대기 · 오래된 화면 숨김'):state.previewerr?'미리보기 실패 · 메시지 확인':'미리보기 꺼짐';
+ let v=fresh(live.trace)?live.trace:null;
+ if(!v)live.trace=null;overlay();
+ $('liveData').textContent=v?[(v.lap||'?')+'랩',v.mission,v.state,v.reason,'속도 '+(v.speed_sent??'—'),'조향 '+(v.steer_sent??'—'),'지연 '+(v.latency_ms??'—')+' ms','CPU / GPU / RAM (%) '+[v.cpu_pct,v.gpu_pct,v.ram_pct].map(x=>x??'—').join(' / '),'온도 '+(v.temperature_c??'—')+' °C'].filter(Boolean).join(' · '):'실시간 판단 미확인 · 미리보기와 파일 저장은 독립적입니다.';
+ const st=fresh(live.finals_status)?live.finals_status:null,m=fresh(live.cmd_requested)?live.cmd_requested:null;
+ if(st||m){
+  const detail=[st?.preview?'판단 전용':st?'발행 모드':'상태 대기',st?.state,st?.reason,
+  '판단 조향 / 속도 '+(st?.steer_limited??'—')+' / '+(st?.speed_limited??'—'),
+  'ROS 명령 '+(m?.steer_ros??'—')+' / '+(m?.speed_ros??'—')].filter(Boolean).join(' · ');
+  $('liveData').textContent=detail+(v?' · '+$('liveData').textContent:'');
+  if(!v&&st)v={...st,steer_sent:st.steer_limited,speed_sent:st.speed_limited}
+ }
+ if(v&&historyPoints.at(-1)?.seen!==v.seen)historyPoints.push(v);
+ historyPoints=historyPoints.filter(x=>s.now-x.seen<12);
+ const cv=$('spark'),w=cv.width=cv.clientWidth,h=cv.height=75,c=cv.getContext('2d');
+ c.fillStyle='#102131';c.fillRect(0,0,w,h);
+ for(let [key,col,i] of [['steer_sent','#56e4c1',0],['speed_sent','#ffbd68',1]]){
+  c.fillStyle=c.strokeStyle=col;c.fillText(i?'속도':'최근 12초 · 조향',i?108:8,13);c.beginPath();let prev=0;
+  for(let x of historyPoints){let val=Number(x[key]);if(Number.isFinite(val)){c[x.seen-prev>.7?'moveTo':'lineTo'](w*(1-(s.now-x.seen)/12),70-(val-45)/90*50);prev=x.seen}}c.stroke()
+ }
+}
+const previewTimer=setInterval(async()=>{
+ if(sects[0].hidden||!state.watch||previewBusy)return;previewBusy=true;
+ try{renderLive(await api('preview'))}catch{renderLive({watch:false});$('sensorCount').textContent='미리보기 연결 확인 필요'}finally{previewBusy=false}
+},250);
+
+for(let [id,text] of Object.entries({lane:'1랩 차선',signal:'신호 정차',cones:'2랩 라바콘',rejoin:'트랙 복귀',avoid:'차량 회피',zone:'40선 통과',zone_end:'80선 통과',finish:'결승선'})){
+ let b=document.createElement('button');b.textContent=text;b.disabled=true;b.dataset.code=id;b.onclick=async()=>{if(!await mark(text,id))return;for(let el of $('markbar').children)el.classList.toggle('chosen',el===b)};$('markbar').append(b)}
+document.addEventListener('keydown',e=>{if(!document.querySelector('dialog[open]')&&!sects[4].hidden&&e.code==='KeyM'&&!e.repeat&&!e.isComposing&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))$('debugPane').contentWindow?.markHere?.()});
+document.addEventListener('keydown',e=>{if(!document.querySelector('dialog[open]')&&!e.isComposing&&!e.altKey&&!e.shiftKey&&document.hasFocus()&&!e.target.isContentEditable&&e.code==='KeyM'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!sects[0].hidden&&state.active&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))mark('확인 필요')});
+function renderScan(scan){
+ let canvas=$('livepoints'),w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;canvas.width=w*2;canvas.height=h*2;
+ let c=canvas.getContext('2d');c.scale(2,2);c.translate(w/2,h/2);let scale=Math.min(w,h)*.112;
+ c.strokeStyle='#334c62';for(let i=1;i<=4;i++){c.beginPath();c.arc(0,0,scale*i,0,Math.PI*2);c.stroke()}
+ c.fillStyle='#c4d7e7';c.textAlign='center';c.font='11px sans-serif';c.fillText('LiDAR · 4 m',0,-h/2+14);
+ if(!scan?.points?.length){c.fillText(scan?'유효점 없음':'수신 대기',0,3);return}
+ c.fillStyle='white';c.fillText('▲',0,4);c.fillStyle='#58e4bc';let a=scan.points;
+ for(let i=0;i<a.length;i+=2)c.fillRect(a[i]*scale-1,-a[i+1]*scale-1,2,2)
+}
+for(let b of $('quick').children)b.onclick=()=>mark(b.textContent);$('mark').onclick=()=>mark($('custom').value);
+$('folder').onclick=()=>state.jetson?tell('Jetson 저장 경로 '+state.root):api('folder');$('bye').onclick=async()=>{await api('exit');clearInterval(timer);clearInterval(previewTimer);document.body.textContent='주행 기록실을 종료했습니다. 창을 닫아도 됩니다.'};
+const metaFields={official_time_s:'공식 IR 구간 기록 (초)',venue:'장소',vehicle_id:'차량 번호',lighting:'조명 / 반사',battery_start:'시작 배터리',camera_exposure_gain_wb:'노출 · 게인 · WB',layout:'장애물 배치',expected:'기대 동작',observed:'관찰한 현상',notes:'코드 버전 / 실험 조건'};
+for(let [k,n] of Object.entries(metaFields)){let l=document.createElement('label'),i=document.createElement('input');i.id='m_'+k;l.append(n,i);$('metafields').append(l)}
+$('run').onchange=async()=>{let run=$('run').value;if(!run)return;listRuns();let m=await api('meta',{run});if($('run').value!==run)return;for(let k in metaFields)$('m_'+k).value=m[k]??''};
+$('meta').onclick=async()=>{await api('meta',{run:$('run').value,fields:Object.fromEntries(Object.keys(metaFields).map(k=>[k,$('m_'+k).value]))});tell('주행 정보를 저장했습니다. 이후 만드는 결과부터 반영됩니다.')};
+for(let a of [0,.5,1,1]){let e=document.createElement('input');e.className='fill';e.type='number';e.min=0;e.max=1;e.step=.05;e.value=a;$('roi').append(e)}
+$('install').onclick=async()=>{if(confirm('이 폴더의 .analysis 가상환경에 Python 분석 패키지를 설치합니다. 인터넷 연결이 필요합니다. 진행할까요?')){await api('install');refresh()}};
+$('simulate').onclick=async()=>{await api('demo');refresh()};
+$('build').onclick=async()=>{await api('build',{run:$('run').value,at:$('at').value,distro:$('distro').value,roi:[...$('roi').children].map(x=>Number(x.value))});refresh()};
+let current='',pendingJob=null;
+window.viewerHost=()=>current==='viewer.html'?null:current;
+window.reviewNotes=(path,notes)=>api('notes',{run:path.split('/')[0],notes});
+window.showLibrary=view=>{
+ $('sel').value=current;$('pop').href=current+'#'+encodeURIComponent(JSON.stringify(view));$('libraryPanel').showModal()
+};
+window.refineRun=async(path,at,a,b,view,roi,clip_roles)=>{
+ const run=path.split('/')[0],win=$('review').contentWindow;
+ let result=await api('build',{run,at,clip_roles,before:at-a,after:b-at,distro:win.recordDistro?.()||$('distro').value,roi:roi||[0,.5,1,1]});
+ pendingJob={path:result.result,view:{...view,t:at,A:a,B:b,viewL:a,viewH:b}};
+ $('run').value=run;$('run').onchange();tab(1);tell('정밀 분석 중 · 완료하면 선택한 사건으로 돌아갑니다.');refresh()
+};
+const views=new Map();
+function show(view){
+ let win=$('review').contentWindow;
+ if(current&&win?.viewState)views.set(current,win.viewState());
+ current=$('sel').value||'viewer.html';let frame=$('review');
+ return new Promise(resolve=>{
+  frame.onload=()=>{let w=frame.contentWindow;
+    if(view||views.has(current))w.restoreView?.(view||views.get(current));
+    resolve()
+  };
+  if(offlineFile)frame.srcdoc=portableStudio.viewer;else frame.src=current
+ })
+}
+$('cancel').onclick=()=>$('libraryPanel').close();
+$('loadA').onclick=()=>{$('libraryPanel').close();show()};
+$('sample').onclick=()=>{$('sel').value='viewer.html';if(current!=='viewer.html')show();tab(2)};
+$('loadFile').onclick=async()=>{tab(2);if(!$('review').contentWindow.document.getElementById('file'))await new Promise(resolve=>$('review').addEventListener('load',resolve,{once:true}));$('review').contentWindow.document.getElementById('file').click()};
+$('msg').onclick=()=>tell('');
+function listRuns(){
+ let matches=0;
+ $('catalog').replaceChildren();
+ for(let n of state.runs||[]){
+  const r=state.info[n];
+  if($('favorites').checked&&!r.favorite||!JSON.stringify([n,r]).toLowerCase().includes($('query').value.toLowerCase()))continue;
+  let b=document.createElement('button');b.classList.toggle('selected',n===$('run').value);
+  b.textContent=(r.favorite?'★ ':'')+n+' · '+r.date+' · '+(r.vehicle||'차량 미입력')+' · '+(r.duration==null?'길이 미확인':r.duration.toFixed(2)+'초')+' · 표식 '+r.marks.length+' · '+r.quality;
+  b.onclick=()=>{$('run').value=n;$('run').onchange()};$('catalog').append(b);matches++
+ }
+ if(!matches)$('catalog').textContent=state.runs.length?'조건과 일치하는 기록이 없어요.':'아직 녹화한 주행이 없어요. 기존 bag을 연결하거나 합성 bag을 만들어 보세요.';
+ const run=$('run').value;
+ $('favorite').textContent=state.info?.[run]?.favorite?'★ 즐겨찾기 해제':'☆ 즐겨찾기';
+ $('favorite').disabled=$('meta').disabled=!run;$('previous').disabled=!state.runs?.[state.runs.indexOf(run)+1]
+}
+$('query').oninput=$('favorites').onchange=listRuns;
+$('favorite').onclick=async()=>{const run=$('run').value;await api('meta',{run,fields:{favorite:!state.info[run].favorite}});refresh()};
+$('previous').onclick=async()=>{
+ const chosen=$('run').value,run=state.runs[state.runs.indexOf(chosen)+1];if(!run)return;
+ const meta=await api('meta',{run});if(chosen!==$('run').value)return;
+ for(let k of ['vehicle_id','lighting','layout','venue','camera_exposure_gain_wb'])$('m_'+k).value=meta[k]??'';
+ tell('직전 주행 조건을 가져왔습니다. 확인 후 저장하세요. 공식 IR과 배터리는 별도 입력합니다.')
+};
+
+$('pairup').onclick=async()=>{
+ let choice=$('second').value;
+ if(current!==$('sel').value)await show();
+ let win=$('review').contentWindow;$('libraryPanel').close();
+ if(!choice&&$('sel').value==='viewer.html'){win?.document.getElementById('double')?.click();return}
+ if(!choice||choice===$('sel').value||$('sel').value==='viewer.html')return tell('서로 다른 두 분석 결과를 선택하세요.',true);
+ let response=await fetch(choice);if(!response.ok)throw Error('비교 기록을 읽을 수 없습니다.');
+ let s=await response.text();if(!win?.compareFile)throw Error('새 버전에서 A를 다시 분석하세요.');
+ win.compareFile(s,choice);tell('')
+};
+async function refresh(){
+ if(busy)return;busy=true;
+ try{let s=state=await api('status');
+ const linked=s.record_config||s.watch_config,selectedRoles=config().roles;
+ if(linked&&(!profile||Object.keys(linked.profile.roles).some(k=>(selectedRoles[k]||null)!==linked.profile.roles[k])))populateRoles(linked);
+ $('connectFinals').disabled=connecting||s.active||s.watch||!s.ros;
+ $('connectFinals').textContent=s.watch&&profile?.vehicle==='hanyang_finals'?'본선 감시 중':'본선 연결';
+ if(s.jetson&&!autoTried){autoTried=true;if(s.ros&&!s.active&&!s.watch)$('connectFinals').click()}
+
+ $('root').textContent='저장 위치　'+s.root;$('env').textContent=s.ros?(s.jetson?'Jetson · ':'')+'ROS 2 · '+s.ros:'ROS 환경 미확인';
+ $('status').textContent=s.status;$('free').textContent=s.free+' GiB';$('free').style.color=s.free<5?'#c0422d':'inherit';
+ $('probe').disabled=s.active||s.watch;$('applyPreset').disabled=!profile||s.active||s.watch;
+ $('watch').disabled=!profile&&!s.watch;$('watch').textContent=s.watch?'미리보기 끄기':'미리보기 켜기';
+ for(let e of document.querySelectorAll('#roles select,#extraRoles select,#extras input'))e.disabled=s.active||s.watch;
+ $('storage').disabled=$('name').disabled=s.active;
+ for(let b of [...$('quick').children,...$('markbar').children,$('mark')])b.disabled=!s.active;
+ $('log').textContent=(s.log||'')+'\n'+(s.previewerr||'');
+ $('offline').hidden=!!s.ros||s.active||s.watch||!!profile;
+ document.body.classList.toggle('offline',!$('offline').hidden);
+ $('folder').title=s.root;
+ $('liveControls').hidden=!s.active;
+ $('recTitle').textContent=s.active?s.name:'';
+ document.body.classList.toggle('recording',s.active);
+ renderRecorder(s);
+ if(!s.watch&&sects[4].hidden)renderLive(s);
+ if(!s.active&&s.watch){if(!$('prepHelp').contains($('liveData')))$('prepHelp').append($('liveData'));$('liveData').hidden=false}
+ else if(!$('liveControls').contains($('liveData')))$('liveControls').insertBefore($('liveData'),$('spark'));
+ if(pendingJob&&s.result===pendingJob.path&&!s.busy){
+  const job=pendingJob;pendingJob=null;
+  if(s.jobstatus==='완료'){
+   if(![...$('sel').options].some(o=>o.value===job.path))$('sel').add(new Option(job.path,job.path));$('sel').value=job.path;
+   await show(job.view);tab(2)
+  }else tell('정밀 분석 실패 · 진행 로그를 확인하세요.',true)
+ }
+  $('progress').textContent=s.task+' '+(s.jobstatus||'대기');$('job').textContent=s.joblog;
+ $('install').disabled=s.busy||s.active;$('simulate').disabled=!s.analysis||s.busy||s.active;$('build').disabled=$('simulate').disabled||!s.runs.length;
+ let k=JSON.stringify([s.runs,s.reviews,s.info]);if(k!==key){key=k;let old=$('run').value;fill($('run'),s.runs.length?s.runs.map(x=>[x,x]):[['','녹화된 주행 없음']]);if($('run').value!==old)$('run').onchange();
+ listRuns();let opts=s.reviews.map(x=>[x,x.split('/review.html')[0]]);
+ fill($('sel'),[['viewer.html','합성 예시 A · B'],...opts]);fill($('second'),[['','비교할 기록 B 선택'],...opts]);
+
+ $('results').replaceChildren();if(!s.reviews.length)$('results').textContent='분석을 마치면 여기서 결과를 열 수 있어요.';for(let path of s.reviews){let b=document.createElement('button');b.textContent=path.split('/review.html')[0];b.onclick=()=>{$('sel').value=path;tab(2);if(!$('review').src.endsWith(path))show()};$('results').append(b)}}
+ }catch(error){
+ lostConnection();
+ $('status').textContent='앱 연결 확인 필요';
+ $('power').textContent='미확인';$('photo').hidden=true;
+ $('record').disabled=true;
+ tell('상태를 갱신할 수 없습니다. 녹화 여부를 확인하세요. '+error.message,true)
+ }finally{busy=false}}
+
+
+$('import').onclick=async()=>{let obj=await api('candidates');$('importbox').hidden=false;$('link').disabled=true;fill($('existing'),obj.names.map(n=>[n,n]));$('importhint').textContent=obj.names.length?'카메라와 선택할 라이다를 확인하세요.':'새 폴더가 없습니다. 저장 폴더를 확인한 뒤 기존 bag 연결을 다시 누르세요.'};
+$('existing').onchange=()=>{$('link').disabled=true};
+$('readbag').onclick=async()=>{let o=await api('sources',{run:$('existing').value});fill($('existingcam'),[['','카메라 없음'],...o.camera.map(n=>[n,n])]);if(o.camera.length===1)$('existingcam').selectedIndex=1;fill($('existingscan'),[['','라이다 제외'],...o.scan.map(n=>[n,n])]);if(o.scan.length===1)$('existingscan').selectedIndex=1;$('link').disabled=!o.camera.length&&!o.scan.length;$('importhint').textContent=o.camera.length?'전방 영상 토픽을 확인하세요.':'지원되는 영상 토픽이 없습니다.'};
+$('link').onclick=async()=>{await api('link',{run:$('existing').value,camera:$('existingcam').value,scan:$('existingscan').value});$('importbox').hidden=true;key='';tell('연결했습니다. 주행 목록에서 선택하세요.');refresh()};
+const timer=offlineFile?null:setInterval(refresh,850);
+if(offlineFile){
+ tabs[4].textContent='실시간 디버깅 · 예시';
+ $('showSetup').textContent='녹화 준비 화면 보기';
+ $('showSetup').onclick=()=>{
+  const on=document.body.classList.toggle('seeSetup');
+  $('showSetup').textContent=on?'녹화 준비 화면 접기':'녹화 준비 화면 보기';
+  if(on)$('fieldHead').scrollIntoView({block:'center'})
+ };
+ for(const id of ['install','import','bye','folder','probe','savePreset','restorePreset'])$(id).disabled=true;
+}
+refresh().then(()=>{
+ if(!offlineFile)return;
+ $('free').textContent='미연결';
+ $('locationHint').textContent='HTML에서는 저장하지 않습니다.';
+ $('nextStep').textContent='녹화 준비 화면 예시 · 실제 녹화는 Connect.sh로 연결하세요.';
+ $('recordIntro').textContent='원본 bag을 관리하려면 Start.sh를 실행하세요. 분석 HTML과 구간 JSON은 미션 검토·비교 → 기록 열기에서 불러옵니다.';
+ $('record').title='오프라인 HTML · Connect.sh로 차량에 연결하세요.';
+});
+</script></html>
