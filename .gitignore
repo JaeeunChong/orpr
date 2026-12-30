@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+.analysis/
+build/
+install/
+log/
+*.log
+*.db3*
+*.mcap
+*.bag
+*.mp4
+HY-RIDER-runs/
+.env
+.env.*
+/INFO/*Jetson*.pdf

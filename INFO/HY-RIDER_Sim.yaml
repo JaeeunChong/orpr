@@ -1,0 +1,119 @@
+# HY-RIDER v1.0 | 2026-12-30 | SI 단위. F1TENTH 어댑터용 참조이며 직접 실행 설정이 아님.
+# null = 미확인. 추정값은 실측 전까지 교체 가능. 각도는 키의 rad/deg 구분.
+schema_version: "1.0"
+frame:
+  origin: rear_axle_midpoint_ground_projection
+  axes: {x: forward, y: left, z: up}
+  positive_steer: left
+vehicle:
+  platform: HUINS AI LAB CAR-III
+  length_m: 0.440
+  width_m: 0.180
+  cab_height_m: 0.215
+  total_height_est_m: 0.285
+  wheelbase_est_m: 0.275
+  wheelbase_test_m: [0.270, 0.275]
+  front_overhang_est_m: 0.105
+  rear_overhang_est_m: 0.060
+  footprint_est_m: {x_min: -0.060, x_max: 0.380, y_min: -0.090, y_max: 0.090}
+  tire_radius_drawing_m: 0.040
+  tire_width_drawing_m: 0.020
+  rear_dual_width_per_side_m: 0.045
+  assumed_drive: rear
+  steering: front_linkage
+  initial_model: kinematic_bicycle
+  front_track_m: null
+  rear_track_m: null
+  mass_kg: null
+  cg_from_rear_axle_m: null
+  inertia_z_kg_m2: null
+  tire_friction: null
+actuators:
+  motor: TAMIYA
+  motor_part: null
+  esc: null
+  gear_ratio: null
+  servo_label: MG946R
+  servo_supply_v: null
+  # 아래 서보축 사양은 바퀴각 변화율이 아님
+  reference_servo_s_per_60deg: {at_4_8V: 0.20, at_6V: 0.17}
+  steer_cmd_to_wheel_rad: null
+  speed_cmd_to_m_s: null
+  wheel_rate_rad_s: null
+  steering_delay_s: null
+  min_turn_radius_m: null
+  acceleration_m_s2: null
+  braking_deceleration_m_s2: null
+  max_speed_m_s: null
+battery: {name: TIGER POWER ATOMIC-PLATINUM, series_cells: 3, nominal_v: 11.1, capacity_ah: 5.4}
+camera:
+  model: ABKO APC850
+  frame_id: camera_optical_frame
+  width_px: 640
+  height_px: 480
+  encoding: bgr8
+  publish_target_hz: 20.0
+  advertised_fov_deg_unspecified_axis: 110
+  horizontal_fov_deg: null
+  vertical_fov_deg: null
+  K: null
+  D: null
+  xyz_est_m: [null, null, 0.237]
+  offset_from_lidar_est_m: [0.078, null, -0.037]
+  downward_tilt_est_deg: 19.0
+  tilt_test_deg: [18, 19, 20]
+lidar:
+  family: SLAMTEC RPLIDAR A1
+  frame_id: laser
+  xyz_est_m: [null, null, 0.274]
+  tilt_assumed_deg: 0.0
+  scan_span_deg: 360
+  hardware_raw_front_deg: 180.0
+  # 가상 스캔의 0도가 정면이면 실차 보정을 중복 적용하지 말 것
+  nominal_hz: 5.5
+  nominal_range_m: [0.15, 12.0]
+  measured_hz: null
+  angle_increment_rad: null
+  samples_per_scan: null
+  angle_compensate: true
+  baud: 115200
+ros:
+  topics: {image: /camera/image_raw, lidar: /scan, status: /hanyang_finals/status, command: /motor}
+  control_target_hz: 30.0
+  bridge_target_hz: 30.0
+  command_order: [steer, speed]
+  steer_cmd: {left: 45, straight: 90, right: 135}
+  steer_delta_max_per_command_rule: 15
+  speed_cmd: {neutral: 90, forward_min_comment: 98, max: 119, example: 99}
+  timeout_s: {camera: 0.40, lidar: 0.50, bridge_command: 0.25}
+track:
+  outer_bounds_m: [7.18, 4.18]
+  corner_radii_m: {outer_white: 1.105, inner_white: 0.740}
+  radius_difference_m: 0.365
+  line_thickness_m: 0.0355
+  measured_line_thickness_m: [0.035, 0.036]
+  usable_lane_width_m: null
+  map_layout: null
+cone:
+  body: truncated_cone
+  height_m: 0.315
+  top_diameter_m: 0.035
+  bottom_diameter_m: 0.135
+  collision_base_side_m: 0.165
+  lidar_slice_diameter_est_m: 0.048
+  corridor_width_m: null
+  positions_m: null
+traffic_light:
+  height_m: 0.293
+  lamp_diameter_m: 0.040
+  order_top_down: [red, yellow, green]
+  lamp_center_heights_m: null
+  position_m: null
+speed_zone:
+  signs: [40, 80]
+  sign_height_m: 0.255
+  disc_diameter_m: 0.100
+  disc_center_height_est_m: 0.205
+  gate_positions_m: null
+  min_ir_elapsed_s: 20.0
+obstacle_vehicle: {dimensions_m: null, positions_m: null}
